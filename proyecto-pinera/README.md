@@ -1,6 +1,6 @@
 # ITI-621 API de fincas productoras de piña
 
-Fase F1: autenticación por tokens y administración de fincas. Lotes y demás módulos quedan para las fases posteriores. Ver [asignaciones y entrega](../ASIGNACIONES_PROYECTO_LARAVEL13.md), [contrato de API](docs/endpoints/F1.md), [decisiones](docs/DECISIONES_TECNICAS.md) y [modelo conceptual](docs/diagramas/ER.md).
+Fase F1: autenticación por tokens y administración de fincas. Lotes y demás módulos quedan para las fases posteriores. Ver [asignaciones y entrega](../ASIGNACIONES_PROYECTO_LARAVEL13.md), [documentación Word de endpoints](docs/endpoints/Documentacion_endpoints.docx), [documento técnico Word](Documento_tecnico.docx) y [diagrama ER editable](docs/diagramas/ER_F1.drawio) ([vista SVG](docs/diagramas/ER_F1.svg)).
 
 ## Instalación
 
@@ -26,3 +26,9 @@ php artisan test
 Por defecto las pruebas usan SQLite en memoria y caché en memoria configuradas en `phpunit.xml`; necesitan `pdo_sqlite`. Las variables DB del entorno pueden sobrescribir esa configuración: confirme que apuntan a una base de prueba aislada antes de ejecutarlas, nunca a datos reales. SQLite también sirve para una instalación local de prueba, definiendo `DB_CONNECTION=sqlite` y `DB_DATABASE` como ruta absoluta de un archivo vacío. MySQL 8.0.46 fue verificado en una instancia temporal aislada, con migraciones, datos iniciales y pruebas. Para ejecutarlo normalmente, instalar y configurar MySQL y `pdo_mysql` en cada equipo. No ejecutar `migrate:fresh` sobre una base ajena. Revisión de Laravel 13.44.1, Sanctum 4.5.0, PHP 8.3.6 y Composer 2.7.1; las versiones exactas de paquetes están en `composer.lock`.
 
 Importar `bruno/` en Bruno, seleccionar el entorno local y ejecutar las solicitudes en orden: Login guarda el token y Crear finca guarda el ID para las siguientes solicitudes. El código de ejemplo debe ser único; tras borrar una finca, elegir otro código antes de repetir. Los ejemplos contienen datos ficticios.
+
+## Actualización de los entregables
+
+Cada integrante debe actualizar `docs/endpoints/Documentacion_endpoints.docx` y `Documento_tecnico.docx` con las rutas, decisiones y reglas que haya implementado y probado. Los archivos Markdown de `docs/` conservan el detalle de F1 como referencia; los documentos Word son los entregables acumulativos.
+
+El diagrama `docs/diagramas/ER_F1.drawio` se abre y edita en diagrams.net o mediante su XML. El azul identifica entidades de F1 y el gris punteado representa diseños futuros. Tras editar las entidades o relaciones, ejecutar `python3 docs/diagramas/render_diagrama.py` para actualizar `docs/diagramas/ER_F1.svg`, visible en un navegador. El generador cubre cajas de texto y relaciones simples con los estilos existentes; si se agregan formas o estilos diferentes, revisar y ajustar el generador o exportar el SVG desde diagrams.net. Actualizar el código Mermaid en `docs/diagramas/ER.md` cuando cambie el modelo, para mantenerlo coherente.
