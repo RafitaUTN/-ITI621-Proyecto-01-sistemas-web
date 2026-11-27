@@ -1,0 +1,28 @@
+# ITI-621 API de fincas productoras de piña
+
+Fase F1: autenticación por tokens y administración de fincas. Lotes y demás módulos quedan para las fases posteriores. Ver [asignaciones y entrega](../ASIGNACIONES_PROYECTO_LARAVEL13.md), [contrato de API](docs/endpoints/F1.md), [decisiones](docs/DECISIONES_TECNICAS.md) y [modelo conceptual](docs/diagramas/ER.md).
+
+## Instalación
+
+Requisitos: PHP >= 8.3 con extensiones requeridas por Composer y `pdo_mysql`, Composer 2 y MySQL. Crear una base vacía y un usuario con permisos; copiar `.env.example` a `.env` y configurar las credenciales locales. No compartir `.env`. Sin frontend no se requiere npm.
+
+```bash
+composer install
+cp .env.example .env
+php artisan key:generate
+php artisan migrate
+php artisan db:seed
+php artisan serve
+```
+
+El seeder solo crea datos de demostración en `local` o `testing`, sin sobrescribir usuarios existentes: `administrador@example.test`, `operador@example.test` y `consulta@example.test`, contraseña local de demostración `password`. No usar estas credenciales fuera de un entorno local. `FIN-001` es una finca de muestra. En producción crear usuarios mediante un procedimiento administrativo seguro; no hay endpoint público de registro ni asignación de roles.
+
+```bash
+php artisan route:list --path=api
+php artisan test
+./vendor/bin/pint --test
+```
+
+Por defecto las pruebas usan SQLite en memoria y caché en memoria configuradas en `phpunit.xml`; necesitan `pdo_sqlite`. Las variables DB del entorno pueden sobrescribir esa configuración: confirme que apuntan a una base de prueba aislada antes de ejecutarlas, nunca a datos reales. SQLite también sirve para una instalación local de prueba, definiendo `DB_CONNECTION=sqlite` y `DB_DATABASE` como ruta absoluta de un archivo vacío. MySQL 8.0.46 fue verificado en una instancia temporal aislada, con migraciones, datos iniciales y pruebas. Para ejecutarlo normalmente, instalar y configurar MySQL y `pdo_mysql` en cada equipo. No ejecutar `migrate:fresh` sobre una base ajena. Revisión de Laravel 13.44.1, Sanctum 4.5.0, PHP 8.3.6 y Composer 2.7.1; las versiones exactas de paquetes están en `composer.lock`.
+
+Importar `bruno/` en Bruno, seleccionar el entorno local y ejecutar las solicitudes en orden: Login guarda el token y Crear finca guarda el ID para las siguientes solicitudes. El código de ejemplo debe ser único; tras borrar una finca, elegir otro código antes de repetir. Los ejemplos contienen datos ficticios.

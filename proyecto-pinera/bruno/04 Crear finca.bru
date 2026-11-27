@@ -1,0 +1,39 @@
+meta {
+  name: 04 Crear finca
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/fincas
+  body: json
+  auth: bearer
+}
+
+headers {
+  Accept: application/json
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "nombre": "Finca Norte",
+    "codigo": "FIN-42",
+    "ubicacion": "Alajuela",
+    "area_total": "20.1234",
+    "estado": "activa"
+  }
+}
+
+script:post-response {
+  bru.setEnvVar("fincaId", res.getBody().data.id);
+}
+
+tests {
+  test("Respuesta HTTP esperada", function () {
+    expect(res.getStatus()).to.equal(201);
+  });
+}

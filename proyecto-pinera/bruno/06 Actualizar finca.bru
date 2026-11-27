@@ -1,0 +1,31 @@
+meta {
+  name: 06 Actualizar finca
+  type: http
+  seq: 6
+}
+
+patch {
+  url: {{baseUrl}}/fincas/{{fincaId}}
+  body: json
+  auth: bearer
+}
+
+headers {
+  Accept: application/json
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "estado": "inactiva"
+  }
+}
+
+tests {
+  test("Respuesta HTTP esperada", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+}

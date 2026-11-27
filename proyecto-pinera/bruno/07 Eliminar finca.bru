@@ -1,0 +1,25 @@
+meta {
+  name: 07 Eliminar finca
+  type: http
+  seq: 7
+}
+
+delete {
+  url: {{baseUrl}}/fincas/{{fincaId}}
+  body: none
+  auth: bearer
+}
+
+headers {
+  Accept: application/json
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+tests {
+  test("Respuesta HTTP esperada", function () {
+    expect(res.getStatus()).to.equal(204);
+  });
+}

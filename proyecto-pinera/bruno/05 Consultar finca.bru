@@ -1,0 +1,25 @@
+meta {
+  name: 05 Consultar finca
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{baseUrl}}/fincas/{{fincaId}}
+  body: none
+  auth: bearer
+}
+
+headers {
+  Accept: application/json
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+tests {
+  test("Respuesta HTTP esperada", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+}

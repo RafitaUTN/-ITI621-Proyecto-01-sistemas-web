@@ -1,0 +1,258 @@
+# ITI-621 — Proyecto 1 | Asignaciones y registro para IA
+
+Fuente normativa: `ITI621 Proyecto 01.docx`, Universidad Técnica Nacional, páginas 1–7. Objetivo: API REST para administrar fincas productoras de piña, lotes, secciones, áreas y etapas productivas.
+
+## 0. Stack tecnológico y contrato de desarrollo
+
+- Framework obligatorio para el equipo: Laravel 13, API REST sin frontend obligatorio.
+- PHP 8.3 o superior, Composer 2; verificar requisitos efectivos de composer.json y registrar versiones instaladas.
+- Stack acordado como propuesta de implementación: MySQL, Eloquent, Laravel Sanctum, PHPUnit, Bruno, Git y Laravel Pint. Laravel Boost es opcional como ayuda para IA.
+- El profesor confirmó el uso de Laravel 13 como API REST; se mantienen todos los requisitos funcionales del proyecto.
+- Usar migraciones incrementales, factories y seeders; nunca editar migraciones ya compartidas ni ejecutar migrate:fresh sobre datos ajenos sin autorización.
+- Rutas en `routes/api.php` (prefijo /api automático), controladores en `app/Http/Controllers/Api`, Form Requests en `app/Http/Requests`, Resources en `app/Http/Resources`, modelos en `app/Models`, Policies en `app/Policies`. Servicios de negocio reutilizables en `app/Services` cuando sean necesarios.
+- Usar Eloquent, claves foráneas, SoftDeletes para entidades con eliminación lógica, transacciones para cambios relacionados y bloqueos cuando sean necesarios para preservar invariantes concurrentes. Evitar consultas N+1 y duplicar lógica de agregación.
+- Convenciones propuestas: IDs enteros, nombres de dominio en español, tablas y campos snake_case, hectáreas DECIMAL(12,4), fechas ISO 8601, created_at como fecha de registro. Registrar cualquier excepción antes de cambiar contratos.
+- Respuestas JSON consistentes mediante Resources; enviar Accept: application/json. Códigos 200, 201, 204, 401, 403, 404, 422 y 429 según corresponda. Definir formato de errores y paginación en F1.
+- Seguridad base: Sanctum con Bearer tokens, roles administrador (CRUD), operador (consulta, creación y actualización), consulta (solo lectura). Policies/Gates aplicados explícitamente; no basta generar una Policy. Límites propuestos: 60 solicitudes/minuto por usuario y 5 intentos de login/minuto por IP. Proteger todas las rutas de dominio; login público limitado. Registrar decisiones finales en DEC-02.
+- Pruebas Feature por módulo, base de datos de pruebas aislada, pruebas de autorización y regresión. Nunca usar la base de producción para pruebas.
+- Documentación acumulativa: README.md, docs/diagramas/ER.md (Mermaid), docs/endpoints/, docs/DECISIONES_TECNICAS.md, bruno/. Mantener .env.example sin secretos y composer.lock versionado.
+
+### Comandos iniciales (Rafa, solo si aún no existe el proyecto)
+
+```bash
+php -v
+composer --version
+composer create-project laravel/laravel proyecto-pinera "^13.0"
+cd proyecto-pinera
+php artisan --version
+php artisan install:api
+# Configurar .env y crear la base MySQL antes de migrar.
+php artisan migrate
+php artisan make:model Finca -mfs
+php artisan make:controller Api/FincaController --api --model=Finca
+php artisan make:request StoreFincaRequest
+php artisan make:request UpdateFincaRequest
+php artisan make:request LoginRequest
+php artisan make:resource FincaResource
+php artisan make:controller Api/AuthController
+php artisan make:policy FincaPolicy --model=Finca
+php artisan make:migration add_rol_to_users_table --table=users
+php artisan make:seeder UserSeeder
+```
+
+No repetir generadores si los archivos existen. Los comandos no equivalen a implementación ni a pruebas aprobadas.
+
+### Comandos comunes de recepción y entrega
+
+```bash
+composer install
+php artisan --version
+php artisan migrate:status
+php artisan migrate
+php artisan route:list --path=api
+php artisan test
+./vendor/bin/pint --test
+php artisan serve
+```
+
+Configurar primero `.env`, APP_KEY y una base de datos local; para una instalación nueva copiar `.env.example` y ejecutar `php artisan key:generate`. Revisar migraciones antes de ejecutarlas. Cada integrante crea su rama desde el commit aceptado anterior y registra el commit de entrega; no hacer push sin autorización.
+
+## 1. Estado inicial y orden obligatorio
+
+- Integrante habilitado: Rafa.
+- Última entrega aceptada: ninguna; F1 preparada para revisión de Alonso.
+- Avance verificado: 0/5 fases aceptadas; 5/25 tareas verificadas. R01 comprobada en MySQL y SQLite. Código y enunciado inspeccionados.
+- Orden: Rafa → Alonso → Andrew → Nestor → Pamela.
+- Meta de esfuerzo: 20% por persona, estimación inicial, no horas verificadas. Si una fase resulta desproporcionada, acordar y registrar la redistribución antes de ejecutarla.
+
+| Fase | Responsable | Alcance | Estado | Commit de entrega |
+|---|---|---|---|---|
+| F1 | Rafa | Base, fincas, infraestructura de seguridad | EN_REVISION | Sin commit; cambios en el árbol de trabajo |
+| F2 | Alonso | Lotes y CRUD de secciones | PENDIENTE | — |
+| F3 | Andrew | Áreas y consultas de condición productiva | PENDIENTE | — |
+| F4 | Nestor | Etapas, unidades e historial | PENDIENTE | — |
+| F5 | Pamela | Reportes, permisos e integración | PENDIENTE | — |
+
+Estados válidos: PENDIENTE, EN_PROGRESO, BLOQUEADO, EN_REVISION, COMPLETADO. Solo una fase de implementación activa a la vez. La siguiente empieza tras verificar la entrega anterior.
+
+## 2. Instrucciones permanentes para la IA
+
+1. Leer este archivo, el enunciado original, README, configuración, esquema de datos, rutas, pruebas y estado del repositorio antes de editar. Confirmar quién es el integrante actual; no inferirlo del nombre de usuario.
+2. Trabajar únicamente en tareas de su fase. Conservar arquitectura, convenciones, contratos y datos previos. No reemplazar el proyecto ni introducir otro framework sin aprobación. Si falta una dependencia anterior, registrar el bloqueo y solicitar autorización para corregirla.
+3. Verificar el commit recibido y ejecutar las pruebas existentes antes de cambiar código. No borrar pruebas para conseguir resultados favorables.
+4. Implementar cambios pequeños, documentar rutas y reglas, actualizar colección Bruno o equivalente, mecanismo de datos y diagrama cuando corresponda. Cada integrante prueba su módulo y las dependencias afectadas.
+5. Actualizar este mismo archivo después de cada tarea verificable: checkbox, estado, evidencia, archivos, pruebas y pendientes. No marcar como completado código solo generado o pruebas no ejecutadas. No inventar commits, resultados ni fechas. Mantener historial anterior.
+6. No guardar secretos ni tokens reales en el repositorio. No publicar ni hacer push sin autorización. Si no se puede editar este archivo, devolver el parche Markdown y declarar que falta aplicarlo.
+7. Al cerrar fase, entregar cambios reproducibles, ejecutar regresión, registrar evidencia y solicitar aceptación del siguiente integrante (o del equipo en F5). Solo tras aceptación marcar COMPLETADO y habilitar la siguiente fase.
+
+## 3. Asignaciones y criterios de aceptación
+
+### F1 — Rafa (sin dependencia previa)
+- [x] R01 Inicializar repositorio y estructura API; configurar Laravel 13, MySQL, Sanctum mediante install:api, .env.example, composer.lock, comandos de ejecución, datos iniciales reproducibles y README. Registrar versiones y convenciones de rutas, controladores, servicios y pruebas.
+- [x] R02 Diseñar modelo inicial y relaciones previstas finca → lote → sección → unidad productiva; catálogo e historial. Crear diagrama ER inicial en Mermaid y migraciones, factories y seeders de su fase; dejar las entidades futuras como diseño conceptual, sin implementar módulos ajenos. Acordar contratos de IDs, hectáreas, estados, errores y borrado lógico.
+- [x] R03 RF-01: registrar, listar, consultar por ID, actualizar y eliminar lógicamente fincas. Campos: ID, nombre, código, ubicación, área total en hectáreas, estado activa/inactiva, fecha de registro. Implementar Finca, migración, FincaController, Form Requests, FincaResource y SoftDeletes. La consulta de lotes asociados queda en F2.
+- [x] R04 Implementar infraestructura reutilizable de autenticación por tokens, autorización por permisos y rate limit por usuario o cliente; definir respuestas 401, 403 y 429. Implementar login/logout, HasApiTokens en User, roles mediante migración y seeders, FincaPolicy, Gate::authorize o middleware can, RateLimiter en AppServiceProvider y middleware auth:sanctum/throttle. Aplicar a fincas y dejar instrucciones de integración para todos los módulos.
+- [x] R05 Probar fincas y seguridad base; documentar endpoints, solicitudes Bruno y decisiones técnicas propias.
+
+Entrega a Alonso: API ejecutable, datos reproducibles, modelo inicial, contratos y seguridad reutilizable. Aceptación: CRUD de fincas y borrado lógico funcionan; pruebas positivas y negativas ejecutadas; token inválido y límite excedido comprobados.
+
+### F2 — Alonso (requiere F1)
+
+Implementación Laravel: modelos Lote y Seccion, migraciones con claves foráneas, relaciones Eloquent Finca–Lote–Seccion, controladores API, Form Requests, Resources, Policies, factories y pruebas Feature. Añadir rutas anidadas sin romper las de F1.
+- [ ] A01 RF-02: registrar lote asociado a finca, listar, consultar por ID, actualizar, eliminar lógicamente y consultar lotes de una finca (pendiente RF-01). Campos: ID, código, nombre/descripción, finca, área total, estado.
+- [ ] A02 RF-03: registrar sección asociada a lote, listar, consultar por ID, actualizar, eliminar lógicamente y consultar secciones de un lote (RF-02). Campos: ID, código, nombre/descripción, lote, área total, estado de utilización, fecha de registro.
+- [ ] A03 Validar relaciones, referencias inexistentes y estados; definir política de registros hijos al desactivar un padre y restricciones de superficies jerárquicas como decisiones de diseño, sin presentarlas como requisitos textuales.
+- [ ] A04 Aplicar seguridad de F1 a las rutas propias, actualizar datos iniciales y diagrama ER.
+- [ ] A05 Probar CRUD, relaciones y regresión de fincas; documentar rutas, Bruno y decisiones propias.
+
+Entrega a Andrew: jerarquía navegable y datos de ejemplo. Aceptación: no se crean referencias huérfanas; borrado lógico y consultas anidadas funcionan. Consultas de áreas y condición productiva de RF-03 quedan explícitamente para F3.
+
+### F3 — Andrew (requiere F2)
+
+Implementación Laravel: migración incremental y modelo de distribución de áreas según DEC-04, Form Requests, servicio de áreas y agregaciones reutilizable, controlador API, Resources y Policies. Validar invariantes también en actualizaciones de sección; usar transacciones y precisión decimal. Añadir pruebas Feature y datos de ejemplo.
+- [ ] D01 RF-04: modelar y registrar/actualizar distribución de áreas por sección: sin preparar, preparada, sembrada y disponible. Resolver y documentar con el equipo la posible superposición entre sin preparar y disponible antes de implementar; no sumar dos veces una superficie.
+- [ ] D02 Validar áreas no negativas y suma de categorías no superpuestas ≤ área total de sección. Impedir que una actualización del área total invalide la distribución existente. Usar hectáreas y precisión acordada.
+- [ ] D03 RF-04: consultar área total, sin preparar, preparada, sembrada y disponible; resumen de áreas por lote y finca. Exponer servicio de agregación reutilizable para F5.
+- [ ] D04 Completar RF-03: consultar áreas de una sección y filtrar secciones por condición productiva. Exponer contrato de área sembrada para F4. Aplicar seguridad y actualizar modelo/datos.
+- [ ] D05 Probar límites, cero, exceso, doble conteo, cambios de distribución y agregaciones; documentar rutas, Bruno y reglas propias.
+
+Entrega a Nestor: distribución consistente y consultas reutilizables. Aceptación: se rechazan superficies inválidas; totales coinciden con datos de prueba; se identifica si una sección tiene área sembrada.
+
+### F4 — Nestor (requiere F3)
+
+Implementación Laravel: modelos EtapaProductiva, UnidadProductiva e historial, migraciones y relaciones Eloquent, seeders del catálogo, controladores API, Form Requests, Resources, Policies y servicio transaccional de cambio de etapa. Coordinar restricciones de reducción de áreas con F3. Añadir pruebas Feature.
+- [ ] N01 RF-05: registrar, consultar y actualizar catálogo de etapas. Referencias del enunciado: preparación del terreno, siembra, desarrollo vegetativo, inducción floral, floración, desarrollo del fruto, maduración, cosecha y renovación/preparación de nuevo ciclo.
+- [ ] N02 Registrar unidades productivas independientes para superficies sembradas en fechas distintas; vincular a sección y validar que no se contabilice más superficie sembrada que la disponible según F3. No permitir producción en secciones sin área sembrada.
+- [ ] N03 Asociar y cambiar etapa de sección o unidad sembrada, conservando historial: sección/unidad, etapa, fecha inicio, fecha fin cuando corresponda, observaciones y estado. Definir transición consistente y cierre del registro anterior; no sobrescribir historial.
+- [ ] N04 Consultar etapa actual, historial y secciones por etapa. Definir cómo se representa una sección con varias unidades en etapas distintas y coordinar con F5 el conteo sin duplicación. Aplicar seguridad y actualizar esquema/datos.
+- [ ] N05 Probar catálogo, transiciones, historial, unidades independientes y rechazo de áreas no sembradas; documentar rutas, Bruno y decisiones propias.
+
+Entrega a Pamela: historial consultable y servicio de producción por unidad/etapa. Aceptación: dos unidades de una sección pueden evolucionar independientemente; no se pierde historial ni se excede área sembrada. Acordar con F3 cómo impedir que una reducción posterior de área invalide unidades existentes.
+
+### F5 — Pamela (requiere F4)
+
+Implementación Laravel: controlador de reportes, servicios de consulta y Resources reutilizando agregaciones existentes; verificar Policies, Sanctum y RateLimiter en todas las rutas. Ejecutar suite PHPUnit, revisar route:list, Pint y reproducibilidad con Composer y migraciones en entorno aislado. Consolidar documentación sin asumir tareas no terminadas de otros.
+- [ ] P01 RF-06: resumen general de finca, distribución por lote y sección, totales de hectáreas preparadas, sembradas, pendientes de preparación y disponibles. Reutilizar agregaciones de F3.
+- [ ] P02 RF-06: cantidad de secciones por etapa y área sembrada por etapa. Reutilizar datos de F4, evitar duplicar secciones dentro de una etapa y documentar interpretación cuando una sección tiene varias etapas.
+- [ ] P03 Completar integración de permisos, revisar todos los endpoints que modifican datos, verificar autenticación/autorización y rate limit por usuario o cliente. Corregir fallos de integración con autorización y registro; no reescribir módulos sin necesidad.
+- [ ] P04 Ejecutar pruebas integrales de finca → lote → sección → áreas → unidad → etapa → reportes; verificar 401/403/429 y regresión de fases anteriores. Documentar reportes y pruebas propias en Bruno.
+- [ ] P05 Consolidar aportes previos: README, diagrama ER, documentación de endpoints, colección, mecanismo de datos y documento técnico. Comprobar instalación limpia y preparar guion de defensa compartido.
+
+Entrega al equipo: versión final reproducible. Aceptación: todos los RF y requisitos no funcionales verificados, entregables completos y revisión del equipo. Los defectos pendientes se asignan a su responsable original, no automáticamente a Pamela.
+
+## 4. Matriz de endpoints explícitos del enunciado
+
+Los IDs de ejemplo `1` se representan como `{id}`. Las rutas adicionales necesarias para cubrir todos los RF se definen y registran durante cada fase.
+
+| Método | Ruta | Responsable | Tarea |
+|---|---|---|---|
+| POST | /api/fincas | Rafa | R03 |
+| GET | /api/fincas | Rafa | R03 |
+| GET | /api/fincas/{id}/resumen | Pamela | P01 |
+| POST | /api/fincas/{id}/lotes | Alonso | A01 |
+| GET | /api/lotes/{id}/secciones | Alonso | A02 |
+| POST | /api/secciones | Alonso | A02 |
+| PATCH | /api/secciones/{id}/areas | Andrew | D01 |
+| GET | /api/secciones/{id}/areas | Andrew | D04 |
+| POST | /api/etapas-productivas | Nestor | N01 |
+| POST | /api/unidades-productivas | Nestor | N02 |
+| PATCH | /api/unidades-productivas/{id}/etapa | Nestor | N03 |
+| GET | /api/unidades-productivas/{id}/historial | Nestor | N04 |
+| GET | /api/reportes/areas-por-finca | Pamela | P01 |
+| GET | /api/reportes/produccion-por-etapa | Pamela | P02 |
+
+### Rutas adicionales previstas para Laravel (propuestas, no implementadas)
+
+| Método | Ruta | Responsable |
+|---|---|---|
+| POST | /api/login | Rafa |
+| POST | /api/logout | Rafa |
+| GET | /api/user | Rafa |
+| GET, PUT/PATCH, DELETE | /api/fincas/{id} | Rafa |
+| GET | /api/fincas/{id}/lotes | Alonso |
+| GET | /api/lotes | Alonso |
+| GET, PUT/PATCH, DELETE | /api/lotes/{id} | Alonso |
+| GET | /api/secciones | Alonso |
+| GET, PUT/PATCH, DELETE | /api/secciones/{id} | Alonso |
+| GET | /api/secciones?condicion=... | Andrew |
+| GET | /api/lotes/{id}/areas | Andrew |
+| GET | /api/fincas/{id}/areas | Andrew |
+| GET | /api/etapas-productivas | Nestor |
+| PUT/PATCH | /api/etapas-productivas/{id} | Nestor |
+| GET | /api/secciones/{id}/etapas | Nestor |
+| GET | /api/unidades-productivas/{id}/etapa | Nestor |
+| GET | /api/etapas-productivas/{id}/secciones | Nestor |
+
+Las rutas de consulta de áreas pueden devolver todas las categorías en una respuesta. Nestor debe definir y documentar las operaciones de etapa actual, asociación y cambio por sección o unidad sin ambigüedad. Pamela debe documentar cómo los reportes cubren cada indicador RF-06. Mantener las rutas explícitas del enunciado de la tabla anterior.
+
+## 5. Decisiones técnicas pendientes
+
+| ID | Decisión | Responsable | Resolución |
+|---|---|---|---|
+| DEC-01 | Laravel 13 API REST; versiones instaladas, MySQL y confirmación docente | Rafa | Laravel 13.44.1, Sanctum 4.5.0, PHP 8.3.6, Composer 2.7.1; SQLite y MySQL 8.0.46 verificados; uso de Laravel 13 confirmado por el profesor |
+| DEC-02 | Contratos de datos, IDs, errores, permisos y límites | Rafa | Definidos en proyecto-pinera/docs/DECISIONES_TECNICAS.md y docs/endpoints/F1.md |
+| DEC-03 | Borrado lógico y relaciones jerárquicas | Alonso | PENDIENTE |
+| DEC-04 | Significado de área disponible frente a sin preparar; precisión y fórmula | Andrew | PENDIENTE |
+| DEC-05 | Unidades, fechas, transiciones y consistencia con áreas | Nestor | PENDIENTE |
+| DEC-06 | Conteo por etapa, filtros y consolidación | Pamela | PENDIENTE |
+
+Laravel 13 es la elección indicada por el equipo. MySQL es el destino acordado y se verificó en una instancia temporal aislada. Roles, límites y convenciones de F1 están registrados en DEC-02. El profesor confirmó el uso de Laravel 13 como API REST.
+
+## 6. Bitácora acumulativa (actualizar después de cada tarea)
+
+| Fecha ISO | Integrante | Tarea | Estado | Archivos/commit | Evidencia de pruebas | Pendientes |
+|---|---|---|---|---|---|---|
+| — | Equipo | Inicialización del plan | PENDIENTE | ASIGNACIONES_PROYECTO.md | No se ha ejecutado código | Iniciar F1 |
+| 2026-11-27 | Rafa / planificación | Actualización del stack a Laravel 13 | PENDIENTE | ASIGNACIONES_PROYECTO.md | Solo actualización documental; sin pruebas de código | Verificar entorno; uso de Laravel confirmado posteriormente |
+| 2026-11-27 | Rafa | R01 | EN_PROGRESO | composer.json, composer.lock, .env.example, README.md, database/seeders/*, AGENTS.md y configuración Boost | PHP 8.3.6, Composer 2.7.1, Laravel 13.44.1; instalación existente, migraciones y semillas en SQLite aislado; seed repetido sin duplicados en prueba | En ese momento faltaba verificar MySQL; comprobado posteriormente en entorno aislado |
+| 2026-11-27 | Rafa | R02 | COMPLETADO | database/migrations/2026_11_27_194559_complete_f1_schema.php, database/factories/FincaFactory.php, database/seeders/*, docs/diagramas/ER.md, docs/DECISIONES_TECNICAS.md | Migraciones y seed SQLite aislado; prueba de idempotencia; modelo futuro conceptual | Alonso decide relaciones y política jerárquica DEC-03; MySQL sin verificar |
+| 2026-11-27 | Rafa | R03 | COMPLETADO | app/Models/Finca.php, app/Http/Controllers/Api/FincaController.php, app/Http/Requests/*FincaRequest.php, app/Http/Resources/FincaResource.php, routes/api.php | Pruebas Feature de creación, listado, consulta, edición, validación, unicidad y borrado lógico; suite final 9 pruebas, 115 aserciones | Lotes asociados corresponden a F2 |
+| 2026-11-27 | Rafa | R04 | COMPLETADO | app/Models/User.php, app/Policies/FincaPolicy.php, app/Providers/AppServiceProvider.php, app/Http/Controllers/Api/AuthController.php, app/Http/Requests/LoginRequest.php, routes/api.php | Pruebas de roles, 401 con token inválido/revocado, 403, límites de login y API con 429; suite final 9 pruebas, 115 aserciones | Cada fase debe aplicar Policy y middleware; caché compartida en despliegue distribuido |
+| 2026-11-27 | Rafa | R05 | COMPLETADO | tests/Feature/FincaApiTest.php, tests/Feature/AuthApiTest.php, docs/endpoints/F1.md, docs/DECISIONES_TECNICAS.md, bruno/*, README.md | php artisan test: 9 pruebas y 115 aserciones; Pint --test y composer validate correctos; route:list: 8 rutas | En ese momento faltaban ejecutar Bruno y verificar MySQL; ambos comprobados posteriormente |
+| 2026-11-27 | Rafa | R01 | COMPLETADO | .env.example, README.md, composer.lock, migraciones y seeders existentes; docs/DECISIONES_TECNICAS.md | MySQL 8.0.46 y pdo_mysql temporales: migrate, seed repetido y suite completa 9 pruebas/115 aserciones; también SQLite | Instalación persistente de MySQL en cada equipo según README; Laravel confirmado por el profesor |
+| 2026-11-27 | Rafa | R05 | COMPLETADO | bruno/*.bru, README.md | Bruno CLI 4.4.0 contra MySQL aislado: 8 solicitudes, 8 pruebas de respuesta HTTP aprobadas; token e ID transferidos entre solicitudes | Aceptación de Alonso pendiente; código de muestra debe cambiarse antes de repetir por unicidad |
+
+
+
+Agregar filas; no eliminar historial. Una tarea solo se marca `[x]` cuando su criterio se verifica. Si una regresión invalida una tarea, desmarcarla y agregar una nueva fila explicando el motivo. Registrar avance como tareas verificadas / 25; no confundirlo con porcentaje real de esfuerzo.
+
+### Plantilla de entrega entre integrantes (copiar por fase)
+
+- Fase / responsable:
+- Fecha / rama / commit de entrega:
+- Tareas verificadas y endpoints implementados:
+- Archivos creados o modificados:
+- Cambios de datos y pasos de migración:
+- Comandos de instalación, ejecución y pruebas:
+- Resultados reales (incluidos fallos o pruebas no ejecutadas):
+- Decisiones y contratos que deben conservarse:
+- Bloqueos, pendientes y riesgos:
+- Próximo integrante y primera tarea:
+- Aceptación (persona, fecha, evidencia):
+
+### Entrega F1 a Alonso — 2026-11-27
+
+- Estado: EN_REVISION, sin aceptación ni commit de entrega; todos los archivos están sin seguimiento en el repositorio actual. Revisar y crear el commit de equipo cuando corresponda; no se hizo push.
+- Implementado y verificado: R01–R05 en SQLite y MySQL. Endpoints: login, logout, usuario y CRUD de fincas. El código de una finca eliminada permanece reservado.
+- Archivos: aplicación y migración incremental en `proyecto-pinera/app`, `database`, `routes`; pruebas en `tests/Feature`; contratos en `docs`, colección `bruno`, `README.md`, `.env.example`, `composer.json` y `composer.lock`. Boost fue instalado según `AGENTS.md`; no se reinicializó la aplicación.
+- Datos: migraciones sin modificar las anteriores; `php artisan migrate` y, solo localmente, `php artisan db:seed`. Datos de ejemplo y credenciales locales están documentados en README. No correr `migrate:fresh` sobre datos compartidos.
+- Comandos y resultados: `composer install`, configurar `.env` y `php artisan key:generate`, `php artisan migrate`, `php artisan db:seed`, `php artisan route:list --path=api`, `php artisan test`, `./vendor/bin/pint --test`. Migración/seed aislados en SQLite; suite final 9 pruebas/115 aserciones y Pint correctos; Composer validado. MySQL 8.0.46: migraciones y seed ejecutados y suite 9 pruebas/115 aserciones aprobada; Bruno CLI 4.4.0: 8 solicitudes y 8 pruebas aprobadas.
+- Conservar contratos DEC-02, rutas y seguridad; integrar lotes/secciones con FK a fincas, Policies explícitas y middleware autenticado/limitado. Antes de implementar borrado jerárquico, resolver DEC-03 y proteger la integridad de hijos. No asumir que las entidades conceptuales ya existen.
+- Para ejecutar MySQL de forma habitual cada integrante debe instalar MySQL y `pdo_mysql` y configurar su `.env`; la verificación usó paquetes y servidor temporales, no una instalación persistente. El profesor confirmó el uso de Laravel 13 como API REST. No se modificó `.env` ni datos locales existentes.
+- Próximo integrante: Alonso, empezar A01 después de revisar y aceptar la entrega según el acuerdo del equipo. Aceptación: pendiente de Alonso, fecha y evidencia no disponibles.
+
+## 7. Checklist final de entregables y evaluación
+
+- [ ] Código fuente completo de la API (30 puntos).
+- [ ] Script o mecanismo de creación de base de datos (entregable obligatorio, sin puntaje separado en la tabla).
+- [ ] Diagrama entidad-relación (10 puntos).
+- [ ] Documentación de endpoints (5 puntos).
+- [ ] Colección Bruno o equivalente (2.5 puntos).
+- [ ] Documento técnico de decisiones y reglas de negocio (2.5 puntos).
+- [ ] Defensa: los cinco integrantes conocen el flujo completo, ejecutan una demostración y explican sus módulos (50 puntos).
+
+El enunciado indica que cada estudiante debe entregar los entregables completos. La distribución interna no sustituye esa obligación; confirmar modalidad de entrega grupal con el profesor.
+
+## 8. Prompt de inicio para cualquier IA
+
+> Soy [integrante]. Lee ASIGNACIONES_PROYECTO.md y el enunciado original. Inspecciona el repositorio Laravel 13, composer.json, migraciones, rutas, Policies y pruebas; verifica la última entrega. No reinicialices un proyecto existente. Identifica mi fase y las tareas pendientes. Si no estoy habilitado, no implementes y explica el bloqueo. Si estoy habilitado, propón un plan breve y trabaja solo en mis tareas, respetando contratos anteriores. Ejecuta pruebas, actualiza la documentación y registra evidencia real en este Markdown después de cada tarea. No marques completado lo que no hayas verificado. Al finalizar, prepara el traspaso al siguiente integrante y solicita aceptación.
