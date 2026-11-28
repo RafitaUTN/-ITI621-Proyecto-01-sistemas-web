@@ -425,4 +425,69 @@ public function test_resumen_de_areas_por_finca(): void
         ->assertJsonPath('data.cantidad_secciones', 2);
 }
 
+
+
+
+public function test_filtrar_secciones_por_condicion_productiva(): void
+{
+    $this->actingAs(
+        $this->usuario('consulta'),
+        'sanctum'
+    );
+
+    $lote = $this->lote();
+
+    $sembrada = Seccion::factory()->create([
+        'lote_id' => $lote->id,
+        'area_total' => '10.0000',
+        'area_sembrada' => '10.0000',
+    ]);
+
+    $preparada = Seccion::factory()->create([
+        'lote_id' => $lote->id,
+        'area_total' => '10.0000',
+        'area_preparada' => '10.0000',
+    ]);
+
+    $disponible = Seccion::factory()->create([
+        'lote_id' => $lote->id,
+        'area_total' => '5.0000',
+    ]);
+
+    $sinPreparar = Seccion::factory()->create([
+        'lote_id' => $lote->id,
+        'area_total' => '5.0000',
+        'area_sin_preparar' => '5.0000',
+    ]);
+
+    $casos = [
+        'sembrada' => $sembrada->id,
+        'preparada' => $preparada->id,
+        'disponible' => $disponible->id,
+        'sin_preparar' => $sinPreparar->id,
+    ];
+
+    foreach ($casos as $condicion => $id) {
+        $this->getJson(
+            "/api/secciones?condicion={$condicion}"
+        )
+            ->assertOk()
+            ->assertJsonPath('meta.total', 1)
+            ->assertJsonPath('data.0.id', $id);
+    }
+}
+
+public function test_no_permite_condicion_productiva_invalida(): void
+{
+    $this->actingAs(
+        $this->usuario('administrador'),
+        'sanctum'
+    );
+
+    $this->getJson('/api/secciones?condicion=incorrecta')
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors('condicion');
+}
+
+
 }

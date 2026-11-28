@@ -15,19 +15,57 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
 use App\Http\Requests\UpdateSeccionAreasRequest;
+use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class SeccionController extends Controller
 {
-    public function index(): AnonymousResourceCollection
-    {
-        Gate::authorize('viewAny', Seccion::class);
+    
+public function index(Request $request): AnonymousResourceCollection
+{
+    Gate::authorize('viewAny', Seccion::class);
 
-        return SeccionResource::collection(
-            Seccion::whereHas('lote.finca')
-                ->orderBy('id')
-                ->paginate(15)
-        );
+    $datos = $request->validate([
+        'condicion' => [
+            'sometimes',
+            'required',
+            Rule::in([
+                'sin_preparar',
+                'preparada',
+                'sembrada',
+                'disponible',
+            ]),
+        ],
+    ]);
+
+    $consulta = Seccion::whereHas('lote.finca');
+
+    switch ($datos['condicion'] ?? null) {
+        case 'sin_preparar':
+            $consulta->where('area_sin_preparar', '>', 0);
+            break;
+
+        case 'preparada':
+            $consulta->where('area_preparada', '>', 0);
+            break;
+
+        case 'sembrada':
+            $consulta->where('area_sembrada', '>', 0);
+            break;
+
+        case 'disponible':
+            $consulta->whereRaw(
+                'ROUND(area_total - area_sin_preparar
+                - area_preparada - area_sembrada, 4) > 0'
+            );
+            break;
     }
+
+    return SeccionResource::collection(
+        $consulta->orderBy('id')->paginate(15)
+    );
+}
+
 
     public function indexPorLote(Lote $lote): AnonymousResourceCollection
     {
