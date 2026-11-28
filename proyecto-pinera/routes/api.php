@@ -30,4 +30,16 @@ Route::middleware(['auth:sanctum', 'throttle:api'])->group(function (): void {
     Route::apiResource('secciones', SeccionController::class)
         ->parameters(['secciones' => 'seccion']);
 
+
+        Route::get(
+    'secciones/{seccion}/areas',
+    [SeccionController::class, 'areas']
+);
+
+Route::patch(
+    'secciones/{seccion}/areas',
+    [SeccionController::class, 'actualizarAreas']
+);
+
+
 });

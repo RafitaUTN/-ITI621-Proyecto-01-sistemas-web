@@ -14,6 +14,7 @@ use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
+use App\Http\Requests\UpdateSeccionAreasRequest;
 
 class SeccionController extends Controller
 {
@@ -123,6 +124,60 @@ class SeccionController extends Controller
 
         return response()->noContent();
     }
+
+
+public function areas(Seccion $seccion): SeccionResource
+{
+    Gate::authorize('view', $seccion);
+
+    abort_unless(
+        $seccion->whereHas('lote.finca')
+            ->whereKey($seccion->id)
+            ->exists(),
+        404
+    );
+
+    return new SeccionResource($seccion);
+}
+
+public function actualizarAreas(
+    UpdateSeccionAreasRequest $request,
+    Seccion $seccion
+): SeccionResource {
+    $seccion = DB::transaction(function () use ($request, $seccion) {
+
+        $this->obtenerLoteBloqueado($seccion->lote_id);
+
+        $seccion = Seccion::query()
+            ->lockForUpdate()
+            ->findOrFail($seccion->id);
+
+        $datos = $request->validated();
+
+        $areaClasificada =
+            (int) round((float) $datos['area_sin_preparar'] * 10000) +
+            (int) round((float) $datos['area_preparada'] * 10000) +
+            (int) round((float) $datos['area_sembrada'] * 10000);
+
+        $areaTotal = (int) round(
+            (float) $seccion->area_total * 10000
+        );
+
+        if ($areaClasificada > $areaTotal) {
+            throw ValidationException::withMessages([
+                'areas' => [
+                    'La suma de las áreas clasificadas no puede superar el área total de la sección.',
+                ],
+            ]);
+        }
+
+        $seccion->update($datos);
+
+        return $seccion;
+    });
+
+    return new SeccionResource($seccion);
+}
 
     private function obtenerLoteBloqueado(int $loteId): Lote
     {

@@ -276,4 +276,87 @@ class SeccionApiTest extends TestCase
 
         $this->assertDatabaseCount('secciones', 2);
     }
+
+
+public function test_administrador_puede_consultar_y_actualizar_areas(): void
+{
+    $this->actingAs(
+        $this->usuario('administrador'),
+        'sanctum'
+    );
+
+    $lote = $this->lote();
+
+    $seccion = Seccion::factory()->create([
+        'lote_id' => $lote->id,
+        'area_total' => '20.0000',
+    ]);
+
+    $this->patchJson("/api/secciones/{$seccion->id}/areas", [
+        'area_sin_preparar' => '2.0000',
+        'area_preparada' => '3.0000',
+        'area_sembrada' => '5.0000',
+    ])
+        ->assertOk()
+        ->assertJsonPath('data.area_sin_preparar', '2.0000')
+        ->assertJsonPath('data.area_preparada', '3.0000')
+        ->assertJsonPath('data.area_sembrada', '5.0000')
+        ->assertJsonPath('data.area_disponible', '10.0000');
+
+    $this->getJson("/api/secciones/{$seccion->id}/areas")
+        ->assertOk()
+        ->assertJsonPath('data.area_disponible', '10.0000');
+}
+
+public function test_no_permite_superar_area_total_de_seccion(): void
+{
+    $this->actingAs(
+        $this->usuario('administrador'),
+        'sanctum'
+    );
+
+    $lote = $this->lote();
+
+    $seccion = Seccion::factory()->create([
+        'lote_id' => $lote->id,
+        'area_total' => '20.0000',
+    ]);
+
+    $this->patchJson("/api/secciones/{$seccion->id}/areas", [
+        'area_sin_preparar' => '10.0000',
+        'area_preparada' => '8.0000',
+        'area_sembrada' => '5.0000',
+    ])
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors('areas');
+
+    $this->assertDatabaseHas('secciones', [
+        'id' => $seccion->id,
+        'area_sin_preparar' => '0.0000',
+        'area_preparada' => '0.0000',
+        'area_sembrada' => '0.0000',
+    ]);
+}
+
+public function test_usuario_consulta_no_puede_actualizar_areas(): void
+{
+    $lote = $this->lote();
+
+    $seccion = Seccion::factory()->create([
+        'lote_id' => $lote->id,
+        'area_total' => '20.0000',
+    ]);
+
+    $this->actingAs(
+        $this->usuario('consulta'),
+        'sanctum'
+    );
+
+    $this->patchJson("/api/secciones/{$seccion->id}/areas", [
+        'area_sin_preparar' => '2.0000',
+        'area_preparada' => '3.0000',
+        'area_sembrada' => '5.0000',
+    ])->assertForbidden();
+}
+
 }
