@@ -1,0 +1,32 @@
+﻿meta {
+  name: 09 Traslado a otro lote
+  type: http
+  seq: 9
+}
+
+patch {
+  url: {{baseUrl}}/secciones/3
+  body: json
+  auth: bearer
+}
+
+headers {
+  Accept: application/json
+  Content-Type: application/json
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "lote_id": 2
+  }
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+  forwardAuthorizationHeader: false
+}

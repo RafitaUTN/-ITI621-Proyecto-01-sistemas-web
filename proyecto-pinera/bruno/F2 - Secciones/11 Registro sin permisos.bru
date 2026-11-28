@@ -1,0 +1,36 @@
+﻿meta {
+  name: 11 Registro sin permisos
+  type: http
+  seq: 11
+}
+
+post {
+  url: {{baseUrl}}/secciones
+  body: json
+  auth: bearer
+}
+
+headers {
+  Accept: application/json
+  Content-Type: application/json
+}
+
+auth:bearer {
+  token: {{tokenConsulta}}
+}
+
+body:json {
+  {
+    "lote_id": 1,
+    "codigo": "SEC-006",
+    "nombre": "Seccion sin permisos",
+    "area_total": "1.0000",
+    "estado": "activa"
+  }
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+  forwardAuthorizationHeader: false
+}

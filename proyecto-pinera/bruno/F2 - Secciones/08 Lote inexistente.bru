@@ -1,0 +1,36 @@
+﻿meta {
+  name: 08 Lote inexistente
+  type: http
+  seq: 8
+}
+
+post {
+  url: {{baseUrl}}/secciones
+  body: json
+  auth: bearer
+}
+
+headers {
+  Accept: application/json
+  Content-Type: application/json
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "lote_id": 999999,
+    "codigo": "SEC-005",
+    "nombre": "Seccion lote inexistente",
+    "area_total": "5.0000",
+    "estado": "activa"
+  }
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+  forwardAuthorizationHeader: false
+}

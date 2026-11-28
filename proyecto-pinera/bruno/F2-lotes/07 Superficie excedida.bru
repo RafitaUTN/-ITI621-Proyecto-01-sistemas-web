@@ -1,0 +1,35 @@
+﻿meta {
+  name: 07 Superficie excedida
+  type: http
+  seq: 7
+}
+
+post {
+  url: {{baseUrl}}/fincas/1/lotes
+  body: json
+  auth: bearer
+}
+
+headers {
+  Accept: application/json
+  Content-Type: application/json
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "codigo": "LOT-004",
+    "nombre": "Lote superficie excedida",
+    "area_total": "50.0000",
+    "estado": "activo"
+  }
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+  forwardAuthorizationHeader: false
+}

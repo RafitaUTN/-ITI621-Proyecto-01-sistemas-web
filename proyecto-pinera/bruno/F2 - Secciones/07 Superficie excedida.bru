@@ -1,0 +1,36 @@
+﻿meta {
+  name: 07 Superficie excedida
+  type: http
+  seq: 7
+}
+
+post {
+  url: {{baseUrl}}/secciones
+  body: json
+  auth: bearer
+}
+
+headers {
+  Accept: application/json
+  Content-Type: application/json
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "lote_id": 1,
+    "codigo": "SEC-004",
+    "nombre": "Seccion superficie excedida",
+    "area_total": "10.0000",
+    "estado": "activa"
+  }
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+  forwardAuthorizationHeader: false
+}

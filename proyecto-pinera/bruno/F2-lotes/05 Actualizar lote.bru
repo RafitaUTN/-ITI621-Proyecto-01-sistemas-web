@@ -1,0 +1,33 @@
+﻿meta {
+  name: 05 Actualizar lote
+  type: http
+  seq: 5
+}
+
+patch {
+  url: {{baseUrl}}/lotes/3
+  body: json
+  auth: bearer
+}
+
+headers {
+  Accept: application/json
+  Content-Type: application/json
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "nombre": "Lote Este Actualizado",
+    "area_total": "20.0000"
+  }
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+  forwardAuthorizationHeader: false
+}

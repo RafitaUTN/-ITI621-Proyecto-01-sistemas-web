@@ -1,0 +1,35 @@
+﻿meta {
+  name: 02 Crear lote
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/fincas/1/lotes
+  body: json
+  auth: bearer
+}
+
+headers {
+  Accept: application/json
+  Content-Type: application/json
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "codigo": "LOT-003",
+    "nombre": "Lote Este",
+    "area_total": "15.0000",
+    "estado": "activo"
+  }
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+  forwardAuthorizationHeader: false
+}

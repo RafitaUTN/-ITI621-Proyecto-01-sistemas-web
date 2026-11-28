@@ -1,0 +1,25 @@
+﻿meta {
+  name: 11 Consultar lote eliminado
+  type: http
+  seq: 11
+}
+
+get {
+  url: {{baseUrl}}/lotes/3
+  body: none
+  auth: bearer
+}
+
+headers {
+  Accept: application/json
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+  forwardAuthorizationHeader: false
+}

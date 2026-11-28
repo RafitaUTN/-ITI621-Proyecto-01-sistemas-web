@@ -59,19 +59,20 @@ Configurar primero `.env`, APP_KEY y una base de datos local; para una instalaci
 
 ## 1. Estado inicial y orden obligatorio
 
-- Integrante habilitado: Rafa.
-- Última entrega aceptada: ninguna; F1 preparada para revisión de Alonso.
-- Avance verificado: 0/5 fases aceptadas; 5/25 tareas verificadas. R01 comprobada en MySQL y SQLite. Código y enunciado inspeccionados.
+- Integrante habilitado: Alonso.
+- Última entrega aceptada: F1.
+- Avance verificado: 1/5 fases aceptadas; 10/25 tareas verificadas. F2 con 28 pruebas automatizadas acumuladas y 24 pruebas manuales propias, realizadas con SQLite. Pendiente de entrega y aceptación por Andrew. R01 comprobada previamente por Rafa en MySQL y SQLite.
 - Orden: Rafa → Alonso → Andrew → Nestor → Pamela.
-- Meta de esfuerzo: 20% por persona, estimación inicial, no horas verificadas. Si una fase resulta desproporcionada, acordar y registrar la redistribución antes de ejecutarla.
+- Meta de esfuerzo: 20% por persona, estimación inicial, no horas verificadas. Si una fase resulta desproporcionada, acordar y documentar la redistribución antes de ejecutarla.
 
 | Fase | Responsable | Alcance | Estado | Commit de entrega |
 |---|---|---|---|---|
-| F1 | Rafa | Base, fincas, infraestructura de seguridad | EN_REVISION | Sin commit; cambios en el árbol de trabajo |
-| F2 | Alonso | Lotes y CRUD de secciones | PENDIENTE | — |
+| F1 | Rafa | Base, fincas, infraestructura de seguridad | COMPLETADO | Commit original de F1 por registrar |
+| F2 | Alonso | Lotes y CRUD de secciones | EN_REVISION | Pendiente |
 | F3 | Andrew | Áreas y consultas de condición productiva | PENDIENTE | — |
 | F4 | Nestor | Etapas, unidades e historial | PENDIENTE | — |
 | F5 | Pamela | Reportes, permisos e integración | PENDIENTE | — |
+
 
 Estados válidos: PENDIENTE, EN_PROGRESO, BLOQUEADO, EN_REVISION, COMPLETADO. Solo una fase de implementación activa a la vez. La siguiente empieza tras verificar la entrega anterior.
 
@@ -99,11 +100,11 @@ Entrega a Alonso: API ejecutable, datos reproducibles, modelo inicial, contratos
 ### F2 — Alonso (requiere F1)
 
 Implementación Laravel: modelos Lote y Seccion, migraciones con claves foráneas, relaciones Eloquent Finca–Lote–Seccion, controladores API, Form Requests, Resources, Policies, factories y pruebas Feature. Añadir rutas anidadas sin romper las de F1.
-- [ ] A01 RF-02: registrar lote asociado a finca, listar, consultar por ID, actualizar, eliminar lógicamente y consultar lotes de una finca (pendiente RF-01). Campos: ID, código, nombre/descripción, finca, área total, estado.
-- [ ] A02 RF-03: registrar sección asociada a lote, listar, consultar por ID, actualizar, eliminar lógicamente y consultar secciones de un lote (RF-02). Campos: ID, código, nombre/descripción, lote, área total, estado de utilización, fecha de registro.
-- [ ] A03 Validar relaciones, referencias inexistentes y estados; definir política de registros hijos al desactivar un padre y restricciones de superficies jerárquicas como decisiones de diseño, sin presentarlas como requisitos textuales.
-- [ ] A04 Aplicar seguridad de F1 a las rutas propias, actualizar datos iniciales y diagrama ER.
-- [ ] A05 Probar CRUD, relaciones y regresión de fincas; documentar rutas, Bruno y decisiones propias.
+- [x] A01 RF-02: registrar lote asociado a finca, listar, consultar por ID, actualizar, eliminar lógicamente y consultar lotes de una finca (pendiente RF-01). Campos: ID, código, nombre/descripción, finca, área total, estado.
+- [x] A02 RF-03: registrar sección asociada a lote, listar, consultar por ID, actualizar, eliminar lógicamente y consultar secciones de un lote (RF-02). Campos: ID, código, nombre/descripción, lote, área total, estado de utilización, fecha de registro.
+- [x] A03 Validar relaciones, referencias inexistentes y estados; definir política de registros hijos al desactivar un padre y restricciones de superficies jerárquicas como decisiones de diseño, sin presentarlas como requisitos textuales.
+- [x] A04 Aplicar seguridad de F1 a las rutas propias, actualizar datos iniciales y diagrama ER.
+- [x] A05 Probar CRUD, relaciones y regresión de fincas; documentar rutas, Bruno y decisiones propias.
 
 Entrega a Andrew: jerarquía navegable y datos de ejemplo. Aceptación: no se crean referencias huérfanas; borrado lógico y consultas anidadas funcionan. Consultas de áreas y condición productiva de RF-03 quedan explícitamente para F3.
 
@@ -191,7 +192,7 @@ Las rutas de consulta de áreas pueden devolver todas las categorías en una res
 |---|---|---|---|
 | DEC-01 | Laravel 13 API REST; versiones instaladas, MySQL y confirmación docente | Rafa | Laravel 13.44.1, Sanctum 4.5.0, PHP 8.3.6, Composer 2.7.1; SQLite y MySQL 8.0.46 verificados; uso de Laravel 13 confirmado por el profesor |
 | DEC-02 | Contratos de datos, IDs, errores, permisos y límites | Rafa | Definidos en proyecto-pinera/docs/DECISIONES_TECNICAS.md y docs/endpoints/F1.md |
-| DEC-03 | Borrado lógico y relaciones jerárquicas | Alonso | PENDIENTE |
+| DEC-03 | Borrado lógico y relaciones jerárquicas | Alonso | Implementado mediante SoftDeletes, claves foráneas, códigos únicos por registro padre, validación de superficies acumuladas y prohibición de eliminar padres con hijos sin eliminar. Los registros inactivos conservan su superficie asignada. Documentado en proyecto-pinera/docs/DECISIONES_TECNICAS.md. |
 | DEC-04 | Significado de área disponible frente a sin preparar; precisión y fórmula | Andrew | PENDIENTE |
 | DEC-05 | Unidades, fechas, transiciones y consistencia con áreas | Nestor | PENDIENTE |
 | DEC-06 | Conteo por etapa, filtros y consolidación | Pamela | PENDIENTE |
@@ -211,6 +212,12 @@ Laravel 13 es la elección indicada por el equipo. MySQL es el destino acordado 
 | 2026-11-27 | Rafa | R05 | COMPLETADO | tests/Feature/FincaApiTest.php, tests/Feature/AuthApiTest.php, docs/endpoints/F1.md, docs/DECISIONES_TECNICAS.md, bruno/*, README.md | php artisan test: 9 pruebas y 115 aserciones; Pint --test y composer validate correctos; route:list: 8 rutas | En ese momento faltaban ejecutar Bruno y verificar MySQL; ambos comprobados posteriormente |
 | 2026-11-27 | Rafa | R01 | COMPLETADO | .env.example, README.md, composer.lock, migraciones y seeders existentes; docs/DECISIONES_TECNICAS.md | MySQL 8.0.46 y pdo_mysql temporales: migrate, seed repetido y suite completa 9 pruebas/115 aserciones; también SQLite | Instalación persistente de MySQL en cada equipo según README; Laravel confirmado por el profesor |
 | 2026-11-27 | Rafa | R05 | COMPLETADO | bruno/*.bru, README.md | Bruno CLI 4.4.0 contra MySQL aislado: 8 solicitudes, 8 pruebas de respuesta HTTP aprobadas; token e ID transferidos entre solicitudes | Aceptación de Alonso pendiente; código de muestra debe cambiarse antes de repetir por unicidad |
+| 2026-11-27 | Alonso | Recepción F1 | COMPLETADO | Repositorio clonado, configuración local de .env y SQLite | PHP 8.5.0, Composer 2.8.12, Laravel 13.44.1; 9 pruebas aprobadas y 115 aserciones | F1 aceptada |
+| 2026-11-27 | Alonso | A01 | COMPLETADO | app/Models/Lote.php, migración de lotes, LoteController.php, LoteResource.php, Form Requests, LoteFactory.php, LoteSeeder.php y routes/api.php | 6 pruebas automatizadas y 11 pruebas manuales en Bruno aprobadas | Ninguno |
+| 2026-11-27 | Alonso | A02 | COMPLETADO | app/Models/Seccion.php, migración de secciones, SeccionController.php, SeccionResource.php, Form Requests, SeccionFactory.php, SeccionSeeder.php y routes/api.php | 8 pruebas automatizadas y 13 pruebas manuales en Bruno aprobadas | Distribución de áreas y condición productiva corresponden a F3 |
+| 2026-11-27 | Alonso | A03 | COMPLETADO | FincaController.php, LoteController.php, SeccionController.php, IntegridadJerarquicaTest.php y DECISIONES_TECNICAS.md | 5 pruebas automatizadas de integridad jerárquica aprobadas; restricciones de superficies y eliminación lógica verificadas | Ninguno |
+| 2026-11-27 | Alonso | A04 | COMPLETADO | LotePolicy.php, SeccionPolicy.php, DatabaseSeeder.php, ER.md, ER_F2.drawio y ER_F2.svg | Pruebas de autenticación, autorización, relaciones y seeders reproducibles en SQLite | Verificación gráfica de diagramas y limpieza de tokens de Bruno |
+| 2026-11-27 | Alonso | A05 | COMPLETADO | LoteApiTest.php, SeccionApiTest.php, IntegridadJerarquicaTest.php, docs/endpoints/F2.md, DECISIONES_TECNICAS.md, Documento_tecnico.docx, Documentacion_endpoints.docx, README.md y bruno/* | 28 pruebas automatizadas acumuladas y 24 pruebas manuales de F2 aprobadas según resultados obtenidos en SQLite | Pint, revisión final de seguridad, commit, push y aceptación por Andrew |
 
 
 

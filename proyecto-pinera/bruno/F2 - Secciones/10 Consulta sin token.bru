@@ -1,0 +1,22 @@
+meta {
+  name: 10 Consulta sin token
+  type: http
+  seq: 10
+}
+
+get {
+  url: {{baseUrl}}/secciones
+  body: none
+  auth: inherit
+}
+
+headers {
+  Accept: application/json
+  Content-Type: application/json
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+  forwardAuthorizationHeader: false
+}
