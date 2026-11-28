@@ -1,4 +1,4 @@
-# ITI-621 API de fincas productoras de piña
+﻿# ITI-621 API de fincas productoras de piña
 
 Fase F1: autenticación por tokens y administración de fincas. Lotes y demás módulos quedan para las fases posteriores. Ver [asignaciones y entrega](../ASIGNACIONES_PROYECTO_LARAVEL13.md), [documentación Word de endpoints](docs/endpoints/Documentacion_endpoints.docx), [documento técnico Word](Documento_tecnico.docx) y [diagrama ER editable](docs/diagramas/ER_F1.drawio) ([vista SVG](docs/diagramas/ER_F1.svg)).
 
@@ -125,3 +125,83 @@ La siguiente fase deberá desarrollar:
 - Área disponible.
 - Consultas por condición productiva.
 - Validaciones correspondientes a la gestión de áreas.
+
+## Fase F3 — Gestión de áreas y condiciones productivas
+
+Responsable: Integrante 3 — Andrew.
+
+Requerimientos funcionales: RF-03 y RF-04.
+
+Estado: implementación completada y cierre documental
+en proceso.
+
+### Funcionalidades implementadas
+
+- Consulta de áreas por sección.
+- Actualización de superficies productivas.
+- Cálculo dinámico del área disponible.
+- Resumen de superficies por lote y finca.
+- Filtros por condición productiva.
+- Validación de superficies clasificadas.
+- Integridad jerárquica.
+- Seguridad mediante roles.
+- Transacciones y bloqueos.
+- Conservación de filtros en la paginación.
+
+### Endpoints incorporados
+
+| Método | Endpoint |
+|---|---|
+| GET | /api/secciones/{seccion}/areas |
+| PATCH | /api/secciones/{seccion}/areas |
+| GET | /api/lotes/{lote}/areas |
+| GET | /api/fincas/{finca}/areas |
+| GET | /api/secciones?condicion=sembrada |
+| GET | /api/secciones?condicion=preparada |
+| GET | /api/secciones?condicion=sin_preparar |
+| GET | /api/secciones?condicion=disponible |
+
+### Resultados de pruebas
+
+| Componente | Pruebas aprobadas |
+|---|---:|
+| Fase F1 | 9 |
+| Fase F2 | 19 |
+| Fase F3 | 16 |
+| Total automatizadas | 44 |
+| Solicitudes Bruno revisadas | 12 |
+
+Resultado final: 44 pruebas aprobadas y 331 aserciones.
+
+Las pruebas de F3 se realizaron utilizando SQLite.
+
+### Colección Bruno
+
+Carpeta incorporada:
+
+bruno/F3 - Gestion de areas
+
+Se debe iniciar sesión y configurar los tokens
+de administrador y consulta en el entorno local.
+
+No publicar tokens ni archivos privados.
+
+### Documentación F3
+
+- [Endpoints F3](docs/endpoints/F3.md)
+- [Decisiones técnicas](docs/DECISIONES_TECNICAS.md)
+- [Modelo entidad-relación](docs/diagramas/ER.md)
+- [Diagrama editable](docs/diagramas/ER_F3.drawio)
+- [Diagrama SVG](docs/diagramas/ER_F3.svg)
+
+### Continuidad — Fase F4
+
+La siguiente fase deberá implementar:
+
+- Unidades productivas.
+- Etapas productivas.
+- Historial de etapas.
+- Validaciones de superficies sembradas.
+- Integración con las funcionalidades de F3.
+
+

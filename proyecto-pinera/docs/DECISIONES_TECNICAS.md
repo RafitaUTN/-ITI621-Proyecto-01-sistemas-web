@@ -88,3 +88,109 @@ Las pruebas de esta fase fueron realizadas con SQLite.
 Se entrega la estructura de fincas, lotes y secciones
 para que el integrante 3 implemente la distribución
 de áreas y las consultas por condición productiva.
+
+## Fase 3 — Gestión de áreas y condiciones productivas
+
+### Arquitectura
+
+Se mantiene Laravel 13, Eloquent ORM, Form Requests,
+API Resources, Policies y autenticación con Sanctum.
+
+### Base de datos
+
+Se amplió la tabla secciones con los campos:
+
+- area_sin_preparar DECIMAL(12,4).
+- area_preparada DECIMAL(12,4).
+- area_sembrada DECIMAL(12,4).
+
+Los tres campos tienen un valor inicial de cero.
+No se incorporaron nuevas tablas ni relaciones.
+
+El área disponible se calcula dinámicamente para
+evitar información redundante.
+
+### Reglas de negocio
+
+- Las superficies no pueden ser negativas.
+- Se permiten hasta cuatro decimales.
+- Las categorías no duplican superficies.
+- La suma de áreas clasificadas no puede superar
+  el área total de la sección.
+- No se permite reducir el área total por debajo
+  de la superficie clasificada.
+- La finca, el lote y la sección deben estar activos
+  para actualizar la distribución.
+- Los registros inactivos conservan su superficie.
+- Los registros eliminados no se contabilizan.
+- Se utilizan transacciones y bloqueos.
+- Las comparaciones de superficies utilizan enteros
+  escalados a cuatro decimales.
+
+### Consultas y resúmenes
+
+Se implementaron filtros por condición productiva:
+sin_preparar, preparada, sembrada y disponible.
+
+La paginación conserva el filtro aplicado y presenta
+15 registros por página.
+
+Se incorporaron resúmenes por lote y finca,
+diferenciando la superficie disponible dentro de
+las secciones y la superficie sin asignar.
+
+### Seguridad
+
+- Administrador: consultar y actualizar áreas.
+- Operador: consultar y actualizar áreas.
+- Consulta: únicamente consultar áreas.
+
+Se conserva la autenticación y limitación de
+solicitudes de las fases anteriores.
+
+Los tokens de Bruno no se publican en GitHub.
+En producción se debe utilizar APP_DEBUG=false.
+
+### Entorno de desarrollo
+
+- Windows y PowerShell.
+- PHP 8.4.26.
+- Laravel 13.44.1.
+- Composer.
+- Visual Studio Code.
+- SQLite.
+- Git y GitHub.
+- Bruno.
+
+La configuración MySQL de .env.example se conserva.
+Las pruebas de F3 se realizaron con SQLite.
+La validación de F3 sobre MySQL queda pendiente.
+
+### Pruebas realizadas
+
+- 28 pruebas automatizadas heredadas.
+- 16 pruebas automatizadas incorporadas.
+- 44 pruebas automatizadas aprobadas.
+- 331 aserciones confirmadas en la ejecución final (35.72 segundos).
+- Ocho aserciones adicionales verifican la conservación del filtro en los enlaces de paginación.
+- 12 solicitudes manuales revisadas en Bruno.
+
+### Modelo entidad-relación
+
+Se actualizaron o incorporaron:
+
+- ER.md.
+- ER_F3.drawio.
+- ER_F3.svg.
+- render_diagrama_f3.py.
+
+Se conservan los diagramas anteriores.
+El SVG fue generado mediante PowerShell debido
+a que Python no estaba disponible localmente.
+
+### Continuidad de F4
+
+La siguiente fase deberá implementar las unidades
+productivas, etapas e historial, manteniendo la
+coherencia con las superficies sembradas de F3.
+
