@@ -128,7 +128,7 @@ La siguiente fase deberá desarrollar:
 
 ## Fase F3 — Gestión de áreas y condiciones productivas
 
-Responsable: Integrante 3 — Andrew.
+Responsable: Integrante 3 — Pamela.
 
 Requerimientos funcionales: RF-03 y RF-04.
 
@@ -203,5 +203,6 @@ La siguiente fase deberá implementar:
 - Historial de etapas.
 - Validaciones de superficies sembradas.
 - Integración con las funcionalidades de F3.
+
 
 
