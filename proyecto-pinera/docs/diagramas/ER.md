@@ -1,8 +1,11 @@
-
-# Modelo entidad-relación — Fases F1 y F2
+# Modelo entidad-relación — Fases F1, F2 y F3
 
 Las entidades USER, PERSONAL_ACCESS_TOKEN, FINCA, LOTE
 y SECCION se encuentran implementadas.
+
+En F3 se amplía la entidad SECCION para incorporar
+la distribución de áreas y las consultas por condición
+productiva, correspondientes a RF-03 y RF-04.
 
 Las entidades UNIDAD_PRODUCTIVA, ETAPA_PRODUCTIVA e
 HISTORIAL_ETAPA corresponden al diseño conceptual
@@ -55,6 +58,9 @@ erDiagram
         string codigo
         string nombre
         decimal area_total
+        decimal area_sin_preparar
+        decimal area_preparada
+        decimal area_sembrada
         string estado
         timestamp created_at
         timestamp updated_at
@@ -83,16 +89,104 @@ erDiagram
 - No se permite registrar ni actualizar registros hijos
   cuando sus respectivos padres están inactivos.
 
+## Ampliaciones implementadas en F3
+
+### Distribución de áreas (RF-04)
+
+Se incorporan tres atributos a la tabla secciones:
+
+| Campo | Tipo | Valor inicial |
+|---|---|---|
+| area_sin_preparar | DECIMAL(12,4) | 0.0000 |
+| area_preparada | DECIMAL(12,4) | 0.0000 |
+| area_sembrada | DECIMAL(12,4) | 0.0000 |
+
+No se crean nuevas tablas ni relaciones para esta fase.
+
+El atributo area_disponible es calculado dinámicamente
+y no se almacena como una columna independiente.
+
+### Cálculo del área disponible
+
+area_disponible = area_total - area_sin_preparar
+                  - area_preparada - area_sembrada
+
+El área sin preparar representa superficie clasificada
+como pendiente de preparación. El área disponible
+representa superficie todavía no incorporada a las
+categorías productivas.
+
+Las categorías se consideran mutuamente excluyentes
+para evitar duplicaciones de superficies.
+
+### Restricciones implementadas en F3
+
+- Las superficies clasificadas no pueden ser negativas.
+- Se permite un máximo de cuatro decimales.
+- La suma de las superficies clasificadas no puede superar
+  el área total de la sección.
+- No se puede reducir el área total de una sección por
+  debajo de su superficie clasificada.
+- La finca, el lote y la sección deben estar activos
+  para actualizar la distribución de áreas.
+- Los registros eliminados lógicamente no se incluyen
+  en las consultas ni en los resúmenes de áreas.
+- Las actualizaciones utilizan transacciones y bloqueos
+  para proteger la integridad de los datos.
+- Los roles administrador y operador pueden actualizar
+  la distribución de áreas.
+- El rol consulta únicamente puede consultar información.
+
+### Consultas por condición productiva (RF-03)
+
+Las secciones pueden filtrarse por las siguientes condiciones:
+
+- sin_preparar
+- preparada
+- sembrada
+- disponible
+
+Una sección pertenece al resultado de un filtro cuando
+su superficie correspondiente es mayor que cero.
+
+Una misma sección puede aparecer en diferentes consultas
+si contiene superficies de distintas condiciones.
+
+Los resultados se presentan mediante paginación de 15
+registros y conservan el filtro aplicado en sus enlaces.
+
+### Resúmenes de superficies
+
+Se implementan resúmenes por lote y finca, incluyendo:
+
+- Área total.
+- Área total de las secciones.
+- Área sin preparar.
+- Área preparada.
+- Área sembrada.
+- Área disponible dentro de las secciones.
+- Área sin asignar a secciones.
+- Cantidad de secciones.
+- Unidad de medida: hectáreas.
+
+El área sin asignar a secciones se obtiene restando
+la suma de las superficies de las secciones al área
+total del lote o de la finca correspondiente.
+
 ## Consideraciones para las siguientes fases
 
 La asociación polimórfica de tokens de Sanctum permite
 otros tipos de titular; actualmente solo se utiliza User.
 
 La distribución de áreas y las consultas por condición
-productiva serán implementadas en F3.
+productiva se encuentran implementadas en F3.
 
 Las unidades productivas, etapas e historial serán
 implementadas en F4.
+
+F4 deberá considerar la distribución de áreas de F3
+para mantener la coherencia entre las superficies
+sembradas y las unidades productivas.
 
 Los reportes consolidados y la integración final serán
 implementados en F5.
