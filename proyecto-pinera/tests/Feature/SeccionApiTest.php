@@ -468,13 +468,23 @@ public function test_filtrar_secciones_por_condicion_productiva(): void
     ];
 
     foreach ($casos as $condicion => $id) {
-        $this->getJson(
-            "/api/secciones?condicion={$condicion}"
-        )
-            ->assertOk()
-            ->assertJsonPath('meta.total', 1)
-            ->assertJsonPath('data.0.id', $id);
-    }
+    $respuesta = $this->getJson(
+        "/api/secciones?condicion={$condicion}"
+    )
+        ->assertOk()
+        ->assertJsonPath('meta.total', 1)
+        ->assertJsonPath('data.0.id', $id);
+
+    $this->assertStringContainsString(
+        "condicion={$condicion}",
+        $respuesta->json('links.first')
+    );
+
+    $this->assertStringContainsString(
+        "condicion={$condicion}",
+        $respuesta->json('links.last')
+    );
+}
 }
 
 public function test_no_permite_condicion_productiva_invalida(): void

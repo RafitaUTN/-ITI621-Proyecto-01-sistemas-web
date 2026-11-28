@@ -62,8 +62,10 @@ public function index(Request $request): AnonymousResourceCollection
     }
 
     return SeccionResource::collection(
-        $consulta->orderBy('id')->paginate(15)
-    );
+    $consulta->orderBy('id')
+        ->paginate(15)
+        ->appends($datos)
+);
 }
 
 
