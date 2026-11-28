@@ -359,4 +359,70 @@ public function test_usuario_consulta_no_puede_actualizar_areas(): void
     ])->assertForbidden();
 }
 
+public function test_resumen_de_areas_por_lote(): void
+{
+    $this->actingAs(
+        $this->usuario('administrador'),
+        'sanctum'
+    );
+
+    $lote = $this->lote();
+
+    Seccion::factory()->create([
+        'lote_id' => $lote->id,
+        'area_total' => '20.0000',
+        'area_sin_preparar' => '2.0000',
+        'area_preparada' => '3.0000',
+        'area_sembrada' => '5.0000',
+    ]);
+
+    $this->getJson("/api/lotes/{$lote->id}/areas")
+        ->assertOk()
+        ->assertJsonPath('data.area_total', '30.0000')
+        ->assertJsonPath('data.area_total_secciones', '20.0000')
+        ->assertJsonPath('data.area_sin_preparar', '2.0000')
+        ->assertJsonPath('data.area_preparada', '3.0000')
+        ->assertJsonPath('data.area_sembrada', '5.0000')
+        ->assertJsonPath('data.area_disponible', '10.0000')
+        ->assertJsonPath('data.area_sin_asignar_a_secciones', '10.0000')
+        ->assertJsonPath('data.cantidad_secciones', 1);
+}
+
+public function test_resumen_de_areas_por_finca(): void
+{
+    $this->actingAs(
+        $this->usuario('administrador'),
+        'sanctum'
+    );
+
+    $lote = $this->lote();
+
+    Seccion::factory()->create([
+        'lote_id' => $lote->id,
+        'area_total' => '20.0000',
+        'area_sin_preparar' => '2.0000',
+        'area_preparada' => '3.0000',
+        'area_sembrada' => '5.0000',
+    ]);
+
+    Seccion::factory()->create([
+        'lote_id' => $lote->id,
+        'area_total' => '10.0000',
+        'area_sin_preparar' => '1.0000',
+        'area_preparada' => '2.0000',
+        'area_sembrada' => '3.0000',
+    ]);
+
+    $this->getJson("/api/fincas/{$lote->finca_id}/areas")
+        ->assertOk()
+        ->assertJsonPath('data.area_total', '100.0000')
+        ->assertJsonPath('data.area_total_secciones', '30.0000')
+        ->assertJsonPath('data.area_sin_preparar', '3.0000')
+        ->assertJsonPath('data.area_preparada', '5.0000')
+        ->assertJsonPath('data.area_sembrada', '8.0000')
+        ->assertJsonPath('data.area_disponible', '14.0000')
+        ->assertJsonPath('data.area_sin_asignar_a_secciones', '70.0000')
+        ->assertJsonPath('data.cantidad_secciones', 2);
+}
+
 }
