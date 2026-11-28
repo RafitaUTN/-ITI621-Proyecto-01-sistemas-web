@@ -132,6 +132,26 @@ public function index(Request $request): AnonymousResourceCollection
 
             unset($datos['lote_id']);
 
+if (isset($datos['area_total'])) {
+    $areaClasificada =
+        (int) round((float) $seccion->area_sin_preparar * 10000) +
+        (int) round((float) $seccion->area_preparada * 10000) +
+        (int) round((float) $seccion->area_sembrada * 10000);
+
+    $areaNueva = (int) round(
+        (float) $datos['area_total'] * 10000
+    );
+
+    if ($areaNueva < $areaClasificada) {
+        throw ValidationException::withMessages([
+            'area_total' => [
+                'El área total no puede ser menor que la superficie clasificada.',
+            ],
+        ]);
+    }
+}
+
+
             $this->validarArea(
                 $lote,
                 $datos['area_total'] ?? $seccion->area_total,
@@ -184,11 +204,20 @@ public function actualizarAreas(
 ): SeccionResource {
     $seccion = DB::transaction(function () use ($request, $seccion) {
 
-        $this->obtenerLoteBloqueado($seccion->lote_id);
+        $lote = $this->obtenerLoteBloqueado($seccion->lote_id);
+
+$this->validarLoteActivo($lote);
 
         $seccion = Seccion::query()
             ->lockForUpdate()
             ->findOrFail($seccion->id);
+            if ($seccion->estado !== 'activa') {
+    throw ValidationException::withMessages([
+        'seccion' => [
+            'La sección debe estar activa para actualizar sus áreas.',
+        ],
+    ]);
+}
 
         $datos = $request->validated();
 

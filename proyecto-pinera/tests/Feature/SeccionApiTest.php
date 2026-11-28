@@ -490,4 +490,112 @@ public function test_no_permite_condicion_productiva_invalida(): void
 }
 
 
+public function test_no_reducir_seccion_por_debajo_de_areas_clasificadas(): void
+{
+    $this->actingAs(
+        $this->usuario('administrador'),
+        'sanctum'
+    );
+
+    $lote = $this->lote();
+
+    $seccion = Seccion::factory()->create([
+        'lote_id' => $lote->id,
+        'area_total' => '20.0000',
+        'area_sin_preparar' => '3.0000',
+        'area_preparada' => '5.0000',
+        'area_sembrada' => '7.0000',
+    ]);
+
+    $this->patchJson("/api/secciones/{$seccion->id}", [
+        'area_total' => '10.0000',
+    ])
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors('area_total');
+
+    $this->patchJson("/api/secciones/{$seccion->id}", [
+        'area_total' => '15.0000',
+    ])
+        ->assertOk()
+        ->assertJsonPath('data.area_disponible', '0.0000');
+}
+
+public function test_no_permite_areas_negativas(): void
+{
+    $this->actingAs(
+        $this->usuario('administrador'),
+        'sanctum'
+    );
+
+    $lote = $this->lote();
+
+    $seccion = Seccion::factory()->create([
+        'lote_id' => $lote->id,
+        'area_total' => '20.0000',
+    ]);
+
+    $this->patchJson("/api/secciones/{$seccion->id}/areas", [
+        'area_sin_preparar' => '-1.0000',
+        'area_preparada' => '-2.0000',
+        'area_sembrada' => '-3.0000',
+    ])
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors([
+            'area_sin_preparar',
+            'area_preparada',
+            'area_sembrada',
+        ]);
+}
+
+public function test_no_actualizar_areas_de_seccion_inactiva(): void
+{
+    $this->actingAs(
+        $this->usuario('administrador'),
+        'sanctum'
+    );
+
+    $lote = $this->lote();
+
+    $seccion = Seccion::factory()->create([
+        'lote_id' => $lote->id,
+        'area_total' => '20.0000',
+        'estado' => 'inactiva',
+    ]);
+
+    $this->patchJson("/api/secciones/{$seccion->id}/areas", [
+        'area_sin_preparar' => '2.0000',
+        'area_preparada' => '3.0000',
+        'area_sembrada' => '5.0000',
+    ])
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors('seccion');
+}
+
+public function test_no_actualizar_areas_de_lote_inactivo(): void
+{
+    $this->actingAs(
+        $this->usuario('administrador'),
+        'sanctum'
+    );
+
+    $lote = $this->lote([
+        'estado' => 'inactivo',
+    ]);
+
+    $seccion = Seccion::factory()->create([
+        'lote_id' => $lote->id,
+        'area_total' => '20.0000',
+        'estado' => 'activa',
+    ]);
+
+    $this->patchJson("/api/secciones/{$seccion->id}/areas", [
+        'area_sin_preparar' => '2.0000',
+        'area_preparada' => '3.0000',
+        'area_sembrada' => '5.0000',
+    ])
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors('lote_id');
+}
+
+
 }
