@@ -1,0 +1,21 @@
+meta {
+  name: 08 Consulta sin token
+  type: http
+  seq: 8
+}
+
+get {
+  url: {{baseUrl}}/lotes
+  body: none
+  auth: inherit
+}
+
+headers {
+  Accept: application/json
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+  forwardAuthorizationHeader: false
+}

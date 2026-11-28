@@ -1,0 +1,36 @@
+﻿meta {
+  name: 06 Codigo duplicado
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{baseUrl}}/secciones
+  body: json
+  auth: bearer
+}
+
+headers {
+  Accept: application/json
+  Content-Type: application/json
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "lote_id": 1,
+    "codigo": "SEC-003",
+    "nombre": "Seccion duplicada",
+    "area_total": "1.0000",
+    "estado": "activa"
+  }
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+  forwardAuthorizationHeader: false
+}

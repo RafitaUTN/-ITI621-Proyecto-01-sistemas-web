@@ -1,0 +1,36 @@
+﻿meta {
+  name: 02 Crear seccion
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/secciones
+  body: json
+  auth: bearer
+}
+
+headers {
+  Accept: application/json
+  Content-Type: application/json
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "lote_id": 1,
+    "codigo": "SEC-003",
+    "nombre": "Seccion Este",
+    "area_total": "3.0000",
+    "estado": "activa"
+  }
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+  forwardAuthorizationHeader: false
+}

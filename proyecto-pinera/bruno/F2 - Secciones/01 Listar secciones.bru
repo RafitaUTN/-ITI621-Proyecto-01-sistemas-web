@@ -1,0 +1,25 @@
+﻿meta {
+  name: 01 Listar secciones
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/secciones
+  body: none
+  auth: bearer
+}
+
+headers {
+  Accept: application/json
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+  forwardAuthorizationHeader: false
+}

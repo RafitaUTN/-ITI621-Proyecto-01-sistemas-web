@@ -1,0 +1,35 @@
+﻿meta {
+  name: 09 Registro sin permisos
+  type: http
+  seq: 9
+}
+
+post {
+  url: {{baseUrl}}/fincas/1/lotes
+  body: json
+  auth: bearer
+}
+
+headers {
+  Accept: application/json
+  Content-Type: application/json
+}
+
+auth:bearer {
+  token: {{tokenConsulta}}
+}
+
+body:json {
+  {
+    "codigo": "LOT-005",
+    "nombre": "Lote sin permisos",
+    "area_total": "5.0000",
+    "estado": "activo"
+  }
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+  forwardAuthorizationHeader: false
+}

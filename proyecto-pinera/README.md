@@ -32,3 +32,96 @@ Importar `bruno/` en Bruno, seleccionar el entorno local y ejecutar las solicitu
 Cada integrante debe actualizar `docs/endpoints/Documentacion_endpoints.docx` y `Documento_tecnico.docx` con las rutas, decisiones y reglas que haya implementado y probado. Los archivos Markdown de `docs/` conservan el detalle de F1 como referencia; los documentos Word son los entregables acumulativos.
 
 El diagrama `docs/diagramas/ER_F1.drawio` se abre y edita en diagrams.net o mediante su XML. El azul identifica entidades de F1 y el gris punteado representa diseños futuros. Tras editar las entidades o relaciones, ejecutar `python3 docs/diagramas/render_diagrama.py` para actualizar `docs/diagramas/ER_F1.svg`, visible en un navegador. El generador cubre cajas de texto y relaciones simples con los estilos existentes; si se agregan formas o estilos diferentes, revisar y ajustar el generador o exportar el SVG desde diagrams.net. Actualizar el código Mermaid en `docs/diagramas/ER.md` cuando cambie el modelo, para mantenerlo coherente.
+
+## Fase F2 — Administración de lotes y secciones
+
+Responsable: Integrante 2 — Alonso Morales.
+
+Estado: Implementación y pruebas completadas.
+
+### Funcionalidades implementadas
+
+- CRUD de lotes.
+- CRUD de secciones.
+- Consulta de lotes asociados a una finca.
+- Consulta de secciones asociadas a un lote.
+- Validación de superficies acumuladas.
+- Restricciones de integridad jerárquica.
+- Eliminación lógica mediante SoftDeletes.
+- Validaciones mediante Form Requests.
+- Respuestas mediante API Resources.
+- Autorización mediante Policies.
+- Factories y seeders de lotes y secciones.
+
+### Resultados de pruebas
+
+| Componente | Pruebas aprobadas |
+|---|---:|
+| Fase F1 | 9 |
+| Lotes | 6 |
+| Secciones | 8 |
+| Integridad jerárquica | 5 |
+| Total automatizadas | 28 |
+| Bruno - Lotes | 11 |
+| Bruno - Secciones | 13 |
+| Total manuales F2 | 24 |
+
+### Configuración local alternativa con SQLite
+
+La configuración original de MySQL se conserva
+en el archivo .env.example.
+
+Para utilizar SQLite localmente:
+
+1. Ejecutar composer install.
+2. Crear el archivo .env a partir de .env.example.
+3. Ejecutar php artisan key:generate.
+4. Crear el archivo database/database.sqlite.
+5. Configurar en .env:
+
+   DB_CONNECTION=sqlite
+   DB_DATABASE=database/database.sqlite
+
+   Eliminar las demás variables DB_* de MySQL.
+
+6. Ejecutar php artisan config:clear.
+7. Ejecutar php artisan migrate.
+8. Ejecutar php artisan db:seed.
+9. Ejecutar php artisan test.
+10. Ejecutar php artisan serve.
+
+Las pruebas de F2 se realizaron utilizando SQLite.
+
+### Documentación actualizada
+
+- docs/diagramas/ER.md
+- docs/diagramas/ER_F2.drawio
+- docs/diagramas/ER_F2.svg
+- docs/DECISIONES_TECNICAS.md
+- docs/endpoints/F2.md
+- docs/endpoints/Documentacion_endpoints.docx
+- Documento_tecnico.docx
+
+### Colección Bruno
+
+Se incorporaron las siguientes carpetas:
+
+- F2 - Lotes.
+- F2 - Secciones.
+
+Se conserva la colección original de la fase F1.
+
+### Continuidad — Fase F3
+
+El integrante 3 recibe la estructura de fincas,
+lotes y secciones implementada y probada.
+
+La siguiente fase deberá desarrollar:
+
+- Distribución de áreas de las secciones.
+- Área sin preparar.
+- Área preparada.
+- Área sembrada.
+- Área disponible.
+- Consultas por condición productiva.
+- Validaciones correspondientes a la gestión de áreas.

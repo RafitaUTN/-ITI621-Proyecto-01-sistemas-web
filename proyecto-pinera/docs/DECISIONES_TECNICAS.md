@@ -7,3 +7,84 @@
 - Login limitado a 5 solicitudes/minuto por IP; rutas autenticadas a 60/minuto por usuario. Las pruebas aíslan la caché. En despliegue con varios procesos/servidores usar caché compartida con operaciones atómicas y configurar proxies confiables correctamente para que la IP sea real.
 - Finca usa SoftDeletes. El código de una finca eliminada se reserva. Las reglas de borrado/desactivación jerárquica y restricciones de áreas de hijos corresponden a DEC-03 de Alonso; se debe proteger la integridad antes de habilitar sus operaciones.
 - El diagrama de entidades futuras es conceptual, no promete campos, migraciones ni comportamiento ya implementados. Servicios de negocio reutilizables en `app/Services` cuando se necesiten; controladores API, Form Requests, Resources y Policies en carpetas convencionales; pruebas Feature en `tests/Feature`.
+
+## Fase 2 — Administración de lotes y secciones
+
+### Arquitectura
+
+Se mantiene la arquitectura establecida en la Fase 1,
+utilizando Laravel 13, Eloquent ORM, Form Requests,
+API Resources, Policies y controladores REST.
+
+### Base de datos
+
+- Se incorporaron las tablas lotes y secciones.
+- Se establecieron relaciones de uno a muchos entre
+  fincas, lotes y secciones.
+- Se utilizaron claves foráneas para garantizar
+  la integridad referencial.
+- Las superficies se almacenan mediante DECIMAL(12,4).
+- Se implementó eliminación lógica con SoftDeletes.
+- Se incorporaron factories y seeders reproducibles.
+
+### Reglas de negocio
+
+- Los códigos de lotes son únicos dentro de cada finca.
+- Los códigos de secciones son únicos dentro de cada lote.
+- Las superficies deben ser mayores que cero.
+- La suma de las áreas de los lotes no puede superar
+  el área total de la finca.
+- La suma de las áreas de las secciones no puede
+  superar el área total del lote.
+- No se permite eliminar fincas con lotes asociados
+  que no hayan sido eliminados lógicamente.
+- No se permite eliminar lotes con secciones asociadas
+  que no hayan sido eliminadas lógicamente.
+- No se permite reducir la superficie de un registro
+  padre por debajo del área ocupada por sus hijos.
+- Los registros inactivos conservan su superficie asignada.
+- Los registros eliminados lógicamente dejan de
+  contabilizarse en las superficies asignadas.
+- No se permite trasladar secciones entre lotes.
+- No se permite registrar ni actualizar registros hijos
+  cuando sus respectivos padres están inactivos.
+- Se utilizaron transacciones para proteger las
+  operaciones relacionadas con superficies.
+
+### Seguridad
+
+Se conserva la autenticación mediante Laravel Sanctum
+y la limitación de solicitudes de la Fase 1.
+
+Se implementaron LotePolicy y SeccionPolicy:
+
+- Administrador: consultar, registrar, actualizar y eliminar.
+- Operador: consultar, registrar y actualizar.
+- Consulta: únicamente consultar.
+
+### Entorno de desarrollo
+
+Se utilizó PHP 8.5.0, Composer 2.8.12, Laravel 13.44.1,
+Visual Studio Code, GitHub Desktop, SQLite y Bruno.
+
+La configuración local con SQLite no modifica la
+configuración MySQL establecida en .env.example.
+
+Las pruebas de esta fase fueron realizadas con SQLite.
+
+### Pruebas realizadas
+
+- 9 pruebas automatizadas correspondientes a F1.
+- 6 pruebas automatizadas de lotes.
+- 8 pruebas automatizadas de secciones.
+- 5 pruebas automatizadas de integridad jerárquica.
+- Total: 28 pruebas automatizadas aprobadas.
+- 11 pruebas manuales de lotes en Bruno.
+- 13 pruebas manuales de secciones en Bruno.
+- Total: 24 pruebas manuales completadas en F2.
+
+### Alcance de la siguiente fase
+
+Se entrega la estructura de fincas, lotes y secciones
+para que el integrante 3 implemente la distribución
+de áreas y las consultas por condición productiva.

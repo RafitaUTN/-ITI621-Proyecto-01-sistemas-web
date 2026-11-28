@@ -1,0 +1,25 @@
+﻿meta {
+  name: 10 Eliminar lote
+  type: http
+  seq: 10
+}
+
+delete {
+  url: {{baseUrl}}/lotes/3
+  body: none
+  auth: bearer
+}
+
+headers {
+  Accept: application/json
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+  forwardAuthorizationHeader: false
+}
