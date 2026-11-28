@@ -1,0 +1,25 @@
+meta {
+  name: 12 Consultar areas con rol consulta
+  type: http
+  seq: 12
+}
+
+get {
+  url: {{baseUrl}}/secciones/1/areas
+  body: none
+  auth: bearer
+}
+
+headers {
+  Accept: application/json
+}
+
+auth:bearer {
+  token: 	{{tokenConsulta}}
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+  forwardAuthorizationHeader: false
+}

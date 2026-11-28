@@ -1,0 +1,29 @@
+meta {
+  name: 07 Filtrar sin preparar
+  type: http
+  seq: 7
+}
+
+get {
+  url: {{baseUrl}}/secciones?condicion=sin_preparar
+  body: none
+  auth: bearer
+}
+
+params:query {
+  condicion: sin_preparar
+}
+
+headers {
+  Accept: application/json
+}
+
+auth:bearer {
+  token: 	{{token}}
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+  forwardAuthorizationHeader: false
+}

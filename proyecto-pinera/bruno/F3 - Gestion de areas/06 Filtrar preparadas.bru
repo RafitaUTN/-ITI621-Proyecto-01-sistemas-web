@@ -1,0 +1,29 @@
+meta {
+  name: 06 Filtrar preparadas
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{baseUrl}}/secciones?condicion=preparada
+  body: none
+  auth: bearer
+}
+
+params:query {
+  condicion: preparada
+}
+
+headers {
+  Accept: application/json
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+  forwardAuthorizationHeader: false
+}

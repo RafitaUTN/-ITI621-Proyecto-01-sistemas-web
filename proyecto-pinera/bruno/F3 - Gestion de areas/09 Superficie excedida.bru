@@ -1,0 +1,34 @@
+meta {
+  name: 09 Superficie excedida
+  type: http
+  seq: 9
+}
+
+patch {
+  url: {{baseUrl}}/secciones/1/areas
+  body: json
+  auth: bearer
+}
+
+headers {
+  Accept: application/json
+  Content-Type: application/json
+}
+
+auth:bearer {
+  token: 	{{token}}
+}
+
+body:json {
+  {
+      "area_sin_preparar": "5.0000",
+      "area_preparada": "5.0000",
+      "area_sembrada": "5.0000"
+  }
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+  forwardAuthorizationHeader: false
+}
