@@ -43,23 +43,17 @@ class UpdateSeccionAreasRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'area_sin_preparar.required' =>
-                'El área sin preparar es obligatoria.',
+            'area_sin_preparar.required' => 'El área sin preparar es obligatoria.',
 
-            'area_preparada.required' =>
-                'El área preparada es obligatoria.',
+            'area_preparada.required' => 'El área preparada es obligatoria.',
 
-            'area_sembrada.required' =>
-                'El área sembrada es obligatoria.',
+            'area_sembrada.required' => 'El área sembrada es obligatoria.',
 
-            '*.numeric' =>
-                'El área debe ser un valor numérico.',
+            '*.numeric' => 'El área debe ser un valor numérico.',
 
-            '*.min' =>
-                'El área no puede ser negativa.',
+            '*.min' => 'El área no puede ser negativa.',
 
-            '*.decimal' =>
-                'El área debe tener máximo cuatro decimales.',
+            '*.decimal' => 'El área debe tener máximo cuatro decimales.',
         ];
     }
 }
