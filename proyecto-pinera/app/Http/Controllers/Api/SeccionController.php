@@ -4,70 +4,68 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreSeccionRequest;
+use App\Http\Requests\UpdateSeccionAreasRequest;
 use App\Http\Requests\UpdateSeccionRequest;
 use App\Http\Resources\SeccionResource;
 use App\Models\Finca;
 use App\Models\Lote;
 use App\Models\Seccion;
+use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Validation\ValidationException;
-use App\Http\Requests\UpdateSeccionAreasRequest;
-use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 class SeccionController extends Controller
 {
-    
-public function index(Request $request): AnonymousResourceCollection
-{
-    Gate::authorize('viewAny', Seccion::class);
+    public function index(Request $request): AnonymousResourceCollection
+    {
+        Gate::authorize('viewAny', Seccion::class);
 
-    $datos = $request->validate([
-        'condicion' => [
-            'sometimes',
-            'required',
-            Rule::in([
-                'sin_preparar',
-                'preparada',
-                'sembrada',
-                'disponible',
-            ]),
-        ],
-    ]);
+        $datos = $request->validate([
+            'condicion' => [
+                'sometimes',
+                'required',
+                Rule::in([
+                    'sin_preparar',
+                    'preparada',
+                    'sembrada',
+                    'disponible',
+                ]),
+            ],
+        ]);
 
-    $consulta = Seccion::whereHas('lote.finca');
+        $consulta = Seccion::whereHas('lote.finca');
 
-    switch ($datos['condicion'] ?? null) {
-        case 'sin_preparar':
-            $consulta->where('area_sin_preparar', '>', 0);
-            break;
+        switch ($datos['condicion'] ?? null) {
+            case 'sin_preparar':
+                $consulta->where('area_sin_preparar', '>', 0);
+                break;
 
-        case 'preparada':
-            $consulta->where('area_preparada', '>', 0);
-            break;
+            case 'preparada':
+                $consulta->where('area_preparada', '>', 0);
+                break;
 
-        case 'sembrada':
-            $consulta->where('area_sembrada', '>', 0);
-            break;
+            case 'sembrada':
+                $consulta->where('area_sembrada', '>', 0);
+                break;
 
-        case 'disponible':
-            $consulta->whereRaw(
-                'ROUND(area_total - area_sin_preparar
+            case 'disponible':
+                $consulta->whereRaw(
+                    'ROUND(area_total - area_sin_preparar
                 - area_preparada - area_sembrada, 4) > 0'
-            );
-            break;
+                );
+                break;
+        }
+
+        return SeccionResource::collection(
+            $consulta->orderBy('id')
+                ->paginate(15)
+                ->appends($datos)
+        );
     }
-
-    return SeccionResource::collection(
-    $consulta->orderBy('id')
-        ->paginate(15)
-        ->appends($datos)
-);
-}
-
 
     public function indexPorLote(Lote $lote): AnonymousResourceCollection
     {
@@ -134,25 +132,24 @@ public function index(Request $request): AnonymousResourceCollection
 
             unset($datos['lote_id']);
 
-if (isset($datos['area_total'])) {
-    $areaClasificada =
-        (int) round((float) $seccion->area_sin_preparar * 10000) +
-        (int) round((float) $seccion->area_preparada * 10000) +
-        (int) round((float) $seccion->area_sembrada * 10000);
+            if (isset($datos['area_total'])) {
+                $areaClasificada =
+                    (int) round((float) $seccion->area_sin_preparar * 10000) +
+                    (int) round((float) $seccion->area_preparada * 10000) +
+                    (int) round((float) $seccion->area_sembrada * 10000);
 
-    $areaNueva = (int) round(
-        (float) $datos['area_total'] * 10000
-    );
+                $areaNueva = (int) round(
+                    (float) $datos['area_total'] * 10000
+                );
 
-    if ($areaNueva < $areaClasificada) {
-        throw ValidationException::withMessages([
-            'area_total' => [
-                'El área total no puede ser menor que la superficie clasificada.',
-            ],
-        ]);
-    }
-}
-
+                if ($areaNueva < $areaClasificada) {
+                    throw ValidationException::withMessages([
+                        'area_total' => [
+                            'El área total no puede ser menor que la superficie clasificada.',
+                        ],
+                    ]);
+                }
+            }
 
             $this->validarArea(
                 $lote,
@@ -179,74 +176,98 @@ if (isset($datos['area_total'])) {
                 ->lockForUpdate()
                 ->findOrFail($seccion->id);
 
+            if ($seccion->unidadesProductivas()->exists()) {
+                throw ValidationException::withMessages([
+                    'seccion' => [
+                        'No se puede eliminar una sección que tiene unidades productivas asociadas.',
+                    ],
+                ]);
+            }
+
             $seccion->delete();
         });
 
         return response()->noContent();
     }
 
+    public function areas(Seccion $seccion): SeccionResource
+    {
+        Gate::authorize('view', $seccion);
 
-public function areas(Seccion $seccion): SeccionResource
-{
-    Gate::authorize('view', $seccion);
-
-    abort_unless(
-        $seccion->whereHas('lote.finca')
-            ->whereKey($seccion->id)
-            ->exists(),
-        404
-    );
-
-    return new SeccionResource($seccion);
-}
-
-public function actualizarAreas(
-    UpdateSeccionAreasRequest $request,
-    Seccion $seccion
-): SeccionResource {
-    $seccion = DB::transaction(function () use ($request, $seccion) {
-
-        $lote = $this->obtenerLoteBloqueado($seccion->lote_id);
-
-$this->validarLoteActivo($lote);
-
-        $seccion = Seccion::query()
-            ->lockForUpdate()
-            ->findOrFail($seccion->id);
-            if ($seccion->estado !== 'activa') {
-    throw ValidationException::withMessages([
-        'seccion' => [
-            'La sección debe estar activa para actualizar sus áreas.',
-        ],
-    ]);
-}
-
-        $datos = $request->validated();
-
-        $areaClasificada =
-            (int) round((float) $datos['area_sin_preparar'] * 10000) +
-            (int) round((float) $datos['area_preparada'] * 10000) +
-            (int) round((float) $datos['area_sembrada'] * 10000);
-
-        $areaTotal = (int) round(
-            (float) $seccion->area_total * 10000
+        abort_unless(
+            $seccion->whereHas('lote.finca')
+                ->whereKey($seccion->id)
+                ->exists(),
+            404
         );
 
-        if ($areaClasificada > $areaTotal) {
-            throw ValidationException::withMessages([
-                'areas' => [
-                    'La suma de las áreas clasificadas no puede superar el área total de la sección.',
-                ],
-            ]);
-        }
+        return new SeccionResource($seccion);
+    }
 
-        $seccion->update($datos);
+    public function actualizarAreas(
+        UpdateSeccionAreasRequest $request,
+        Seccion $seccion
+    ): SeccionResource {
+        $seccion = DB::transaction(function () use ($request, $seccion) {
 
-        return $seccion;
-    });
+            $lote = $this->obtenerLoteBloqueado($seccion->lote_id);
 
-    return new SeccionResource($seccion);
-}
+            $this->validarLoteActivo($lote);
+
+            $seccion = Seccion::query()
+                ->lockForUpdate()
+                ->findOrFail($seccion->id);
+            if ($seccion->estado !== 'activa') {
+                throw ValidationException::withMessages([
+                    'seccion' => [
+                        'La sección debe estar activa para actualizar sus áreas.',
+                    ],
+                ]);
+            }
+
+            $datos = $request->validated();
+
+            $areaClasificada =
+                (int) round((float) $datos['area_sin_preparar'] * 10000) +
+                (int) round((float) $datos['area_preparada'] * 10000) +
+                (int) round((float) $datos['area_sembrada'] * 10000);
+
+            $areaTotal = (int) round(
+                (float) $seccion->area_total * 10000
+            );
+
+            $areaUnidades = (int) round(
+                (float) $seccion->unidadesProductivas()
+                    ->sum('superficie_sembrada') * 10000
+            );
+
+            $areaSembrada = (int) round(
+                (float) $datos['area_sembrada'] * 10000
+            );
+
+            if ($areaSembrada < $areaUnidades) {
+                throw ValidationException::withMessages([
+                    'area_sembrada' => [
+                        'El área sembrada no puede ser menor que la superficie asignada a unidades productivas.',
+                    ],
+                ]);
+            }
+
+            if ($areaClasificada > $areaTotal) {
+                throw ValidationException::withMessages([
+                    'areas' => [
+                        'La suma de las áreas clasificadas no puede superar el área total de la sección.',
+                    ],
+                ]);
+            }
+
+            $seccion->update($datos);
+
+            return $seccion;
+        });
+
+        return new SeccionResource($seccion);
+    }
 
     private function obtenerLoteBloqueado(int $loteId): Lote
     {
