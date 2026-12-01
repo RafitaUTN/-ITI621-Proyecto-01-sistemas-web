@@ -1,0 +1,33 @@
+meta {
+  name: 02 Actualizar areas
+  type: http
+  seq: 2
+}
+
+patch {
+  url: {{baseUrl}}/secciones/1/areas
+  body: json
+  auth: bearer
+}
+
+headers {
+  Accept: Content-Type
+}
+
+auth:bearer {
+  token: 	{{token}}
+}
+
+body:json {
+  {
+      "area_sin_preparar": "2.0000",
+      "area_preparada": "3.0000",
+      "area_sembrada": "4.0000"
+  }
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+  forwardAuthorizationHeader: false
+}

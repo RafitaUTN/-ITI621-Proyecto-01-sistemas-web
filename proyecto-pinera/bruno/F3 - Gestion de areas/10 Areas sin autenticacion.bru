@@ -1,0 +1,21 @@
+meta {
+  name: 10 Areas sin autenticacion
+  type: http
+  seq: 10
+}
+
+get {
+  url: {{baseUrl}}/secciones/1/areas
+  body: none
+  auth: inherit
+}
+
+headers {
+  Accept: application/json
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+  forwardAuthorizationHeader: false
+}

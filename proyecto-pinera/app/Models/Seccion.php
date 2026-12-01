@@ -18,12 +18,20 @@ class Seccion extends Model
         'codigo',
         'nombre',
         'area_total',
+        'area_sin_preparar',
+        'area_preparada',
+        'area_sembrada',
         'estado',
     ];
 
     protected function casts(): array
     {
-        return ['area_total' => 'decimal:4'];
+        return [
+            'area_total' => 'decimal:4',
+            'area_sin_preparar' => 'decimal:4',
+            'area_preparada' => 'decimal:4',
+            'area_sembrada' => 'decimal:4',
+        ];
     }
 
     public function lote(): BelongsTo

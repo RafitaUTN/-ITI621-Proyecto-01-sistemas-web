@@ -1,0 +1,29 @@
+meta {
+  name: 08 Filtrar disponibles
+  type: http
+  seq: 8
+}
+
+get {
+  url: {{baseUrl}}/secciones?condicion=disponible
+  body: none
+  auth: bearer
+}
+
+params:query {
+  condicion: disponible
+}
+
+headers {
+  Accept: application/json
+}
+
+auth:bearer {
+  token: 	{{token}}
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+  forwardAuthorizationHeader: false
+}

@@ -276,4 +276,451 @@ class SeccionApiTest extends TestCase
 
         $this->assertDatabaseCount('secciones', 2);
     }
+
+
+public function test_administrador_puede_consultar_y_actualizar_areas(): void
+{
+    $this->actingAs(
+        $this->usuario('administrador'),
+        'sanctum'
+    );
+
+    $lote = $this->lote();
+
+    $seccion = Seccion::factory()->create([
+        'lote_id' => $lote->id,
+        'area_total' => '20.0000',
+    ]);
+
+    $this->patchJson("/api/secciones/{$seccion->id}/areas", [
+        'area_sin_preparar' => '2.0000',
+        'area_preparada' => '3.0000',
+        'area_sembrada' => '5.0000',
+    ])
+        ->assertOk()
+        ->assertJsonPath('data.area_sin_preparar', '2.0000')
+        ->assertJsonPath('data.area_preparada', '3.0000')
+        ->assertJsonPath('data.area_sembrada', '5.0000')
+        ->assertJsonPath('data.area_disponible', '10.0000');
+
+    $this->getJson("/api/secciones/{$seccion->id}/areas")
+        ->assertOk()
+        ->assertJsonPath('data.area_disponible', '10.0000');
+}
+
+public function test_no_permite_superar_area_total_de_seccion(): void
+{
+    $this->actingAs(
+        $this->usuario('administrador'),
+        'sanctum'
+    );
+
+    $lote = $this->lote();
+
+    $seccion = Seccion::factory()->create([
+        'lote_id' => $lote->id,
+        'area_total' => '20.0000',
+    ]);
+
+    $this->patchJson("/api/secciones/{$seccion->id}/areas", [
+        'area_sin_preparar' => '10.0000',
+        'area_preparada' => '8.0000',
+        'area_sembrada' => '5.0000',
+    ])
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors('areas');
+
+    $this->assertDatabaseHas('secciones', [
+        'id' => $seccion->id,
+        'area_sin_preparar' => '0.0000',
+        'area_preparada' => '0.0000',
+        'area_sembrada' => '0.0000',
+    ]);
+}
+
+public function test_usuario_consulta_no_puede_actualizar_areas(): void
+{
+    $lote = $this->lote();
+
+    $seccion = Seccion::factory()->create([
+        'lote_id' => $lote->id,
+        'area_total' => '20.0000',
+    ]);
+
+    $this->actingAs(
+        $this->usuario('consulta'),
+        'sanctum'
+    );
+
+    $this->patchJson("/api/secciones/{$seccion->id}/areas", [
+        'area_sin_preparar' => '2.0000',
+        'area_preparada' => '3.0000',
+        'area_sembrada' => '5.0000',
+    ])->assertForbidden();
+}
+
+public function test_resumen_de_areas_por_lote(): void
+{
+    $this->actingAs(
+        $this->usuario('administrador'),
+        'sanctum'
+    );
+
+    $lote = $this->lote();
+
+    Seccion::factory()->create([
+        'lote_id' => $lote->id,
+        'area_total' => '20.0000',
+        'area_sin_preparar' => '2.0000',
+        'area_preparada' => '3.0000',
+        'area_sembrada' => '5.0000',
+    ]);
+
+    $this->getJson("/api/lotes/{$lote->id}/areas")
+        ->assertOk()
+        ->assertJsonPath('data.area_total', '30.0000')
+        ->assertJsonPath('data.area_total_secciones', '20.0000')
+        ->assertJsonPath('data.area_sin_preparar', '2.0000')
+        ->assertJsonPath('data.area_preparada', '3.0000')
+        ->assertJsonPath('data.area_sembrada', '5.0000')
+        ->assertJsonPath('data.area_disponible', '10.0000')
+        ->assertJsonPath('data.area_sin_asignar_a_secciones', '10.0000')
+        ->assertJsonPath('data.cantidad_secciones', 1);
+}
+
+public function test_resumen_de_areas_por_finca(): void
+{
+    $this->actingAs(
+        $this->usuario('administrador'),
+        'sanctum'
+    );
+
+    $lote = $this->lote();
+
+    Seccion::factory()->create([
+        'lote_id' => $lote->id,
+        'area_total' => '20.0000',
+        'area_sin_preparar' => '2.0000',
+        'area_preparada' => '3.0000',
+        'area_sembrada' => '5.0000',
+    ]);
+
+    Seccion::factory()->create([
+        'lote_id' => $lote->id,
+        'area_total' => '10.0000',
+        'area_sin_preparar' => '1.0000',
+        'area_preparada' => '2.0000',
+        'area_sembrada' => '3.0000',
+    ]);
+
+    $this->getJson("/api/fincas/{$lote->finca_id}/areas")
+        ->assertOk()
+        ->assertJsonPath('data.area_total', '100.0000')
+        ->assertJsonPath('data.area_total_secciones', '30.0000')
+        ->assertJsonPath('data.area_sin_preparar', '3.0000')
+        ->assertJsonPath('data.area_preparada', '5.0000')
+        ->assertJsonPath('data.area_sembrada', '8.0000')
+        ->assertJsonPath('data.area_disponible', '14.0000')
+        ->assertJsonPath('data.area_sin_asignar_a_secciones', '70.0000')
+        ->assertJsonPath('data.cantidad_secciones', 2);
+}
+
+
+
+
+public function test_filtrar_secciones_por_condicion_productiva(): void
+{
+    $this->actingAs(
+        $this->usuario('consulta'),
+        'sanctum'
+    );
+
+    $lote = $this->lote();
+
+    $sembrada = Seccion::factory()->create([
+        'lote_id' => $lote->id,
+        'area_total' => '10.0000',
+        'area_sembrada' => '10.0000',
+    ]);
+
+    $preparada = Seccion::factory()->create([
+        'lote_id' => $lote->id,
+        'area_total' => '10.0000',
+        'area_preparada' => '10.0000',
+    ]);
+
+    $disponible = Seccion::factory()->create([
+        'lote_id' => $lote->id,
+        'area_total' => '5.0000',
+    ]);
+
+    $sinPreparar = Seccion::factory()->create([
+        'lote_id' => $lote->id,
+        'area_total' => '5.0000',
+        'area_sin_preparar' => '5.0000',
+    ]);
+
+    $casos = [
+        'sembrada' => $sembrada->id,
+        'preparada' => $preparada->id,
+        'disponible' => $disponible->id,
+        'sin_preparar' => $sinPreparar->id,
+    ];
+
+    foreach ($casos as $condicion => $id) {
+    $respuesta = $this->getJson(
+        "/api/secciones?condicion={$condicion}"
+    )
+        ->assertOk()
+        ->assertJsonPath('meta.total', 1)
+        ->assertJsonPath('data.0.id', $id);
+
+    $this->assertStringContainsString(
+        "condicion={$condicion}",
+        $respuesta->json('links.first')
+    );
+
+    $this->assertStringContainsString(
+        "condicion={$condicion}",
+        $respuesta->json('links.last')
+    );
+}
+}
+
+public function test_no_permite_condicion_productiva_invalida(): void
+{
+    $this->actingAs(
+        $this->usuario('administrador'),
+        'sanctum'
+    );
+
+    $this->getJson('/api/secciones?condicion=incorrecta')
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors('condicion');
+}
+
+
+public function test_no_reducir_seccion_por_debajo_de_areas_clasificadas(): void
+{
+    $this->actingAs(
+        $this->usuario('administrador'),
+        'sanctum'
+    );
+
+    $lote = $this->lote();
+
+    $seccion = Seccion::factory()->create([
+        'lote_id' => $lote->id,
+        'area_total' => '20.0000',
+        'area_sin_preparar' => '3.0000',
+        'area_preparada' => '5.0000',
+        'area_sembrada' => '7.0000',
+    ]);
+
+    $this->patchJson("/api/secciones/{$seccion->id}", [
+        'area_total' => '10.0000',
+    ])
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors('area_total');
+
+    $this->patchJson("/api/secciones/{$seccion->id}", [
+        'area_total' => '15.0000',
+    ])
+        ->assertOk()
+        ->assertJsonPath('data.area_disponible', '0.0000');
+}
+
+public function test_no_permite_areas_negativas(): void
+{
+    $this->actingAs(
+        $this->usuario('administrador'),
+        'sanctum'
+    );
+
+    $lote = $this->lote();
+
+    $seccion = Seccion::factory()->create([
+        'lote_id' => $lote->id,
+        'area_total' => '20.0000',
+    ]);
+
+    $this->patchJson("/api/secciones/{$seccion->id}/areas", [
+        'area_sin_preparar' => '-1.0000',
+        'area_preparada' => '-2.0000',
+        'area_sembrada' => '-3.0000',
+    ])
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors([
+            'area_sin_preparar',
+            'area_preparada',
+            'area_sembrada',
+        ]);
+}
+
+public function test_no_actualizar_areas_de_seccion_inactiva(): void
+{
+    $this->actingAs(
+        $this->usuario('administrador'),
+        'sanctum'
+    );
+
+    $lote = $this->lote();
+
+    $seccion = Seccion::factory()->create([
+        'lote_id' => $lote->id,
+        'area_total' => '20.0000',
+        'estado' => 'inactiva',
+    ]);
+
+    $this->patchJson("/api/secciones/{$seccion->id}/areas", [
+        'area_sin_preparar' => '2.0000',
+        'area_preparada' => '3.0000',
+        'area_sembrada' => '5.0000',
+    ])
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors('seccion');
+}
+
+public function test_no_actualizar_areas_de_lote_inactivo(): void
+{
+    $this->actingAs(
+        $this->usuario('administrador'),
+        'sanctum'
+    );
+
+    $lote = $this->lote([
+        'estado' => 'inactivo',
+    ]);
+
+    $seccion = Seccion::factory()->create([
+        'lote_id' => $lote->id,
+        'area_total' => '20.0000',
+        'estado' => 'activa',
+    ]);
+
+    $this->patchJson("/api/secciones/{$seccion->id}/areas", [
+        'area_sin_preparar' => '2.0000',
+        'area_preparada' => '3.0000',
+        'area_sembrada' => '5.0000',
+    ])
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors('lote_id');
+}
+
+
+public function test_areas_requieren_autenticacion(): void
+{
+    $lote = $this->lote();
+
+    $seccion = Seccion::factory()->create([
+        'lote_id' => $lote->id,
+    ]);
+
+    $this->getJson("/api/secciones/{$seccion->id}/areas")
+        ->assertUnauthorized();
+
+    $this->patchJson("/api/secciones/{$seccion->id}/areas", [
+        'area_sin_preparar' => 1,
+        'area_preparada' => 1,
+        'area_sembrada' => 1,
+    ])->assertUnauthorized();
+
+    $this->getJson("/api/lotes/{$lote->id}/areas")
+        ->assertUnauthorized();
+
+    $this->getJson("/api/fincas/{$lote->finca_id}/areas")
+        ->assertUnauthorized();
+}
+
+public function test_operador_puede_actualizar_areas(): void
+{
+    $this->actingAs(
+        $this->usuario('operador'),
+        'sanctum'
+    );
+
+    $lote = $this->lote();
+
+    $seccion = Seccion::factory()->create([
+        'lote_id' => $lote->id,
+        'area_total' => '20.0000',
+        'estado' => 'activa',
+    ]);
+
+    $this->patchJson("/api/secciones/{$seccion->id}/areas", [
+        'area_sin_preparar' => '2.0000',
+        'area_preparada' => '3.0000',
+        'area_sembrada' => '5.0000',
+    ])
+        ->assertOk()
+        ->assertJsonPath('data.area_disponible', '10.0000');
+}
+
+public function test_areas_no_permiten_mas_de_cuatro_decimales(): void
+{
+    $this->actingAs(
+        $this->usuario('administrador'),
+        'sanctum'
+    );
+
+    $lote = $this->lote();
+
+    $seccion = Seccion::factory()->create([
+        'lote_id' => $lote->id,
+        'area_total' => '20.0000',
+    ]);
+
+    $this->patchJson("/api/secciones/{$seccion->id}/areas", [
+        'area_sin_preparar' => '1.12345',
+        'area_preparada' => '2.12345',
+        'area_sembrada' => '3.12345',
+    ])
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors([
+            'area_sin_preparar',
+            'area_preparada',
+            'area_sembrada',
+        ]);
+}
+
+public function test_consultar_areas_de_seccion_eliminada(): void
+{
+    $this->actingAs(
+        $this->usuario('administrador'),
+        'sanctum'
+    );
+
+    $lote = $this->lote();
+
+    $seccion = Seccion::factory()->create([
+        'lote_id' => $lote->id,
+    ]);
+
+    $seccion->delete();
+
+    $this->getJson("/api/secciones/{$seccion->id}/areas")
+        ->assertNotFound();
+}
+
+public function test_resumen_de_lote_sin_secciones(): void
+{
+    $this->actingAs(
+        $this->usuario('consulta'),
+        'sanctum'
+    );
+
+    $lote = $this->lote();
+
+    $this->getJson("/api/lotes/{$lote->id}/areas")
+        ->assertOk()
+        ->assertJsonPath('data.cantidad_secciones', 0)
+        ->assertJsonPath('data.area_total_secciones', '0.0000')
+        ->assertJsonPath('data.area_sin_preparar', '0.0000')
+        ->assertJsonPath('data.area_preparada', '0.0000')
+        ->assertJsonPath('data.area_sembrada', '0.0000')
+        ->assertJsonPath('data.area_disponible', '0.0000')
+        ->assertJsonPath('data.area_sin_asignar_a_secciones', '30.0000');
+}
+
+
 }

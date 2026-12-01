@@ -1,0 +1,29 @@
+meta {
+  name: 05 Filtrar sembradas
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{baseUrl}}/secciones?condicion=sembrada
+  body: none
+  auth: bearer
+}
+
+params:query {
+  condicion: sembrada
+}
+
+headers {
+  Accept: 	application/json
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+  forwardAuthorizationHeader: false
+}
