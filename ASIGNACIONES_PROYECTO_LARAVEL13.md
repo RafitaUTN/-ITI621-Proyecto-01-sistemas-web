@@ -59,18 +59,18 @@ Configurar primero `.env`, APP_KEY y una base de datos local; para una instalaci
 
 ## 1. Estado inicial y orden obligatorio
 
-- Integrante habilitado: Alonso.
-- Última entrega aceptada: F1.
-- Avance verificado: 1/5 fases aceptadas; 10/25 tareas verificadas. F2 con 28 pruebas automatizadas acumuladas y 24 pruebas manuales propias, realizadas con SQLite. Pendiente de entrega y aceptación por Andrew. R01 comprobada previamente por Rafa en MySQL y SQLite.
-- Orden: Rafa → Alonso → Andrew → Nestor → Pamela.
+- Integrante habilitado: Andrew, F4.
+- Última entrega integrada y técnicamente verificada: F3 en `e16c6dd`; no se registra una aceptación formal adicional del equipo.
+- Avance de F4: N01–N04 verificadas; N05 pendiente. La suite acumulada contiene 78 pruebas y 513 aserciones en SQLite.
+- Distribución vigente: Rafa (F1), Alonso (F2), Pamela (F3), Andrew (F4) y F5 para reportes e integración final.
 - Meta de esfuerzo: 20% por persona, estimación inicial, no horas verificadas. Si una fase resulta desproporcionada, acordar y documentar la redistribución antes de ejecutarla.
 
 | Fase | Responsable | Alcance | Estado | Commit de entrega |
 |---|---|---|---|---|
 | F1 | Rafa | Base, fincas, infraestructura de seguridad | COMPLETADO | Commit original de F1 por registrar |
-| F2 | Alonso | Lotes y CRUD de secciones | EN_REVISION | Pendiente |
-| F3 | Andrew | Áreas y consultas de condición productiva | PENDIENTE | — |
-| F4 | Nestor | Etapas, unidades e historial | PENDIENTE | — |
+| F2 | Alonso | Lotes y CRUD de secciones | COMPLETADO | Incluido en main |
+| F3 | Pamela | Áreas y consultas de condición productiva | COMPLETADO | e16c6dd |
+| F4 | Andrew | Etapas, unidades e historial | EN_PROGRESO | Sin commit de entrega |
 | F5 | Pamela | Reportes, permisos e integración | PENDIENTE | — |
 
 
@@ -117,15 +117,15 @@ Implementación Laravel: migración incremental y modelo de distribución de ár
 - [ ] D04 Completar RF-03: consultar áreas de una sección y filtrar secciones por condición productiva. Exponer contrato de área sembrada para F4. Aplicar seguridad y actualizar modelo/datos.
 - [ ] D05 Probar límites, cero, exceso, doble conteo, cambios de distribución y agregaciones; documentar rutas, Bruno y reglas propias.
 
-Entrega a Nestor: distribución consistente y consultas reutilizables. Aceptación: se rechazan superficies inválidas; totales coinciden con datos de prueba; se identifica si una sección tiene área sembrada.
+Entrega a Andrew: distribución consistente y consultas reutilizables. Aceptación: se rechazan superficies inválidas; totales coinciden con datos de prueba; se identifica si una sección tiene área sembrada.
 
-### F4 — Nestor (requiere F3)
+### F4 — Andrew (requiere F3)
 
 Implementación Laravel: modelos EtapaProductiva, UnidadProductiva e historial, migraciones y relaciones Eloquent, seeders del catálogo, controladores API, Form Requests, Resources, Policies y servicio transaccional de cambio de etapa. Coordinar restricciones de reducción de áreas con F3. Añadir pruebas Feature.
-- [ ] N01 RF-05: registrar, consultar y actualizar catálogo de etapas. Referencias del enunciado: preparación del terreno, siembra, desarrollo vegetativo, inducción floral, floración, desarrollo del fruto, maduración, cosecha y renovación/preparación de nuevo ciclo.
-- [ ] N02 Registrar unidades productivas independientes para superficies sembradas en fechas distintas; vincular a sección y validar que no se contabilice más superficie sembrada que la disponible según F3. No permitir producción en secciones sin área sembrada.
-- [ ] N03 Asociar y cambiar etapa de sección o unidad sembrada, conservando historial: sección/unidad, etapa, fecha inicio, fecha fin cuando corresponda, observaciones y estado. Definir transición consistente y cierre del registro anterior; no sobrescribir historial.
-- [ ] N04 Consultar etapa actual, historial y secciones por etapa. Definir cómo se representa una sección con varias unidades en etapas distintas y coordinar con F5 el conteo sin duplicación. Aplicar seguridad y actualizar esquema/datos.
+- [x] N01 RF-05: registrar, consultar y actualizar catálogo de etapas. Referencias del enunciado: preparación del terreno, siembra, desarrollo vegetativo, inducción floral, floración, desarrollo del fruto, maduración, cosecha y renovación/preparación de nuevo ciclo. Verificado en SQLite con pruebas de CRUD, validación, permisos, 404, orden e idempotencia del seeder.
+- [x] N02 Registrar unidades productivas independientes para superficies sembradas en fechas distintas; vincular a sección y validar que no se contabilice más superficie sembrada que la disponible según F3. No permitir producción en secciones sin área sembrada. Verificado con 9 pruebas y 51 aserciones.
+- [x] N03 Asociar y cambiar etapa de sección o unidad sembrada, conservando historial: sección/unidad, etapa, fecha inicio, fecha fin cuando corresponda, observaciones y estado. Definir transición consistente y cierre del registro anterior; no sobrescribir historial. Verificado con 8 pruebas y 42 aserciones.
+- [x] N04 Consultar etapa actual, historial y secciones por etapa. Definir cómo se representa una sección con varias unidades en etapas distintas y coordinar con F5 el conteo sin duplicación. Aplicar seguridad y actualizar esquema/datos. Verificado con 8 pruebas y 37 aserciones.
 - [ ] N05 Probar catálogo, transiciones, historial, unidades independientes y rechazo de áreas no sembradas; documentar rutas, Bruno y decisiones propias.
 
 Entrega a Pamela: historial consultable y servicio de producción por unidad/etapa. Aceptación: dos unidades de una sección pueden evolucionar independientemente; no se pierde historial ni se excede área sembrada. Acordar con F3 cómo impedir que una reducción posterior de área invalide unidades existentes.
@@ -155,10 +155,10 @@ Los IDs de ejemplo `1` se representan como `{id}`. Las rutas adicionales necesar
 | POST | /api/secciones | Alonso | A02 |
 | PATCH | /api/secciones/{id}/areas | Andrew | D01 |
 | GET | /api/secciones/{id}/areas | Andrew | D04 |
-| POST | /api/etapas-productivas | Nestor | N01 |
-| POST | /api/unidades-productivas | Nestor | N02 |
-| PATCH | /api/unidades-productivas/{id}/etapa | Nestor | N03 |
-| GET | /api/unidades-productivas/{id}/historial | Nestor | N04 |
+| POST | /api/etapas-productivas | Andrew | N01 |
+| POST | /api/unidades-productivas | Andrew | N02 |
+| PATCH | /api/unidades-productivas/{id}/etapa | Andrew | N03 |
+| GET | /api/unidades-productivas/{id}/historial | Andrew | N04 |
 | GET | /api/reportes/areas-por-finca | Pamela | P01 |
 | GET | /api/reportes/produccion-por-etapa | Pamela | P02 |
 
@@ -178,13 +178,13 @@ Los IDs de ejemplo `1` se representan como `{id}`. Las rutas adicionales necesar
 | GET | /api/secciones?condicion=... | Andrew |
 | GET | /api/lotes/{id}/areas | Andrew |
 | GET | /api/fincas/{id}/areas | Andrew |
-| GET | /api/etapas-productivas | Nestor |
-| PUT/PATCH | /api/etapas-productivas/{id} | Nestor |
-| GET | /api/secciones/{id}/etapas | Nestor |
-| GET | /api/unidades-productivas/{id}/etapa | Nestor |
-| GET | /api/etapas-productivas/{id}/secciones | Nestor |
+| GET | /api/etapas-productivas | Andrew |
+| PUT/PATCH | /api/etapas-productivas/{id} | Andrew |
+| GET | /api/secciones/{id}/etapas | Andrew |
+| GET | /api/unidades-productivas/{id}/etapa | Andrew |
+| GET | /api/etapas-productivas/{id}/secciones | Andrew |
 
-Las rutas de consulta de áreas pueden devolver todas las categorías en una respuesta. Nestor debe definir y documentar las operaciones de etapa actual, asociación y cambio por sección o unidad sin ambigüedad. Pamela debe documentar cómo los reportes cubren cada indicador RF-06. Mantener las rutas explícitas del enunciado de la tabla anterior.
+Las rutas de consulta de áreas pueden devolver todas las categorías en una respuesta. Andrew debe definir y documentar las operaciones de etapa actual, asociación y cambio por sección o unidad sin ambigüedad. La persona responsable de F5 debe documentar cómo los reportes cubren cada indicador RF-06. Mantener las rutas explícitas del enunciado de la tabla anterior.
 
 ## 5. Decisiones técnicas pendientes
 
@@ -194,7 +194,7 @@ Las rutas de consulta de áreas pueden devolver todas las categorías en una res
 | DEC-02 | Contratos de datos, IDs, errores, permisos y límites | Rafa | Definidos en proyecto-pinera/docs/DECISIONES_TECNICAS.md y docs/endpoints/F1.md |
 | DEC-03 | Borrado lógico y relaciones jerárquicas | Alonso | Implementado mediante SoftDeletes, claves foráneas, códigos únicos por registro padre, validación de superficies acumuladas y prohibición de eliminar padres con hijos sin eliminar. Los registros inactivos conservan su superficie asignada. Documentado en proyecto-pinera/docs/DECISIONES_TECNICAS.md. |
 | DEC-04 | Significado de área disponible frente a sin preparar; precisión y fórmula | Andrew | PENDIENTE |
-| DEC-05 | Unidades, fechas, transiciones y consistencia con áreas | Nestor | PENDIENTE |
+| DEC-05 | Unidades, fechas, transiciones y consistencia con áreas | Andrew | IMPLEMENTADA y verificada en SQLite mediante N01–N04; concurrencia real MySQL pendiente |
 | DEC-06 | Conteo por etapa, filtros y consolidación | Pamela | PENDIENTE |
 
 Laravel 13 es la elección indicada por el equipo. MySQL es el destino acordado y se verificó en una instancia temporal aislada. Roles, límites y convenciones de F1 están registrados en DEC-02. El profesor confirmó el uso de Laravel 13 como API REST.
@@ -218,6 +218,12 @@ Laravel 13 es la elección indicada por el equipo. MySQL es el destino acordado 
 | 2026-11-27 | Alonso | A03 | COMPLETADO | FincaController.php, LoteController.php, SeccionController.php, IntegridadJerarquicaTest.php y DECISIONES_TECNICAS.md | 5 pruebas automatizadas de integridad jerárquica aprobadas; restricciones de superficies y eliminación lógica verificadas | Ninguno |
 | 2026-11-27 | Alonso | A04 | COMPLETADO | LotePolicy.php, SeccionPolicy.php, DatabaseSeeder.php, ER.md, ER_F2.drawio y ER_F2.svg | Pruebas de autenticación, autorización, relaciones y seeders reproducibles en SQLite | Verificación gráfica de diagramas y limpieza de tokens de Bruno |
 | 2026-11-27 | Alonso | A05 | COMPLETADO | LoteApiTest.php, SeccionApiTest.php, IntegridadJerarquicaTest.php, docs/endpoints/F2.md, DECISIONES_TECNICAS.md, Documento_tecnico.docx, Documentacion_endpoints.docx, README.md y bruno/* | 28 pruebas automatizadas acumuladas y 24 pruebas manuales de F2 aprobadas según resultados obtenidos en SQLite | Pint, revisión final de seguridad, commit, push y aceptación por Andrew |
+| 2026-12-01 | Andrew | Recepción técnica F3 | VERIFICADA, sin aceptación formal adicional del equipo | main en e16c6dd | 44 pruebas y 331 aserciones aprobadas en SQLite; migraciones y seeders locales correctos | Pint detectó formato pendiente en tres archivos de F3 |
+| 2026-12-01 | Andrew | Ajuste de formato heredado F3 | COMPLETADO | SeccionController.php, UpdateSeccionAreasRequest.php y SeccionApiTest.php | Pint aplicado solo a los tres archivos; regresión 44 pruebas/331 aserciones, Pint y diff check aprobados | Ajuste exclusivamente de estilo, separado del desarrollo funcional F4 |
+| 2026-12-01 | Andrew | N01 | COMPLETADO | catálogo de etapas, migración, modelo, factory, seeder, API, Policy, pruebas, Bruno y documentación Markdown | 9 pruebas/52 aserciones propias; suite acumulada 53 pruebas/383 aserciones en SQLite | N02–N04 y consolidación Word/diagramas gráficos pendientes |
+| 2026-12-01 | Andrew | N02 | COMPLETADO | unidades productivas, integridad de superficies e integración F3–F4 | 9 pruebas/51 aserciones propias en SQLite | Concurrencia real MySQL y Bruno manual pendientes |
+| 2026-12-01 | Andrew | N03 | COMPLETADO | historial y servicio transaccional de cambio de etapa | 8 pruebas/42 aserciones propias en SQLite | Validación real de bloqueos en MySQL pendiente |
+| 2026-12-01 | Andrew | N04 | COMPLETADO | consultas productivas y servicio reutilizable para F5 | 8 pruebas/37 aserciones propias; suite acumulada 78 pruebas/513 aserciones | N05, Word, diagramas gráficos y Bruno manual pendientes |
 
 
 

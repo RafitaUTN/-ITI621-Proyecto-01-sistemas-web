@@ -1,0 +1,25 @@
+meta {
+  name: 11 Consultar etapa vigente
+  type: http
+  seq: 11
+}
+
+get {
+  url: {{baseUrl}}/unidades-productivas/{{unidadProductivaId}}/etapa
+  body: none
+  auth: bearer
+}
+
+headers {
+  Accept: application/json
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+tests {
+  test("Etapa vigente consultada", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+}

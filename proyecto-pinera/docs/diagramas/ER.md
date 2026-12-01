@@ -1,4 +1,4 @@
-# Modelo entidad-relación — Fases F1, F2 y F3
+# Modelo entidad-relación — Fases F1, F2, F3 y F4
 
 Las entidades USER, PERSONAL_ACCESS_TOKEN, FINCA, LOTE
 y SECCION se encuentran implementadas.
@@ -7,9 +7,8 @@ En F3 se amplía la entidad SECCION para incorporar
 la distribución de áreas y las consultas por condición
 productiva, correspondientes a RF-03 y RF-04.
 
-Las entidades UNIDAD_PRODUCTIVA, ETAPA_PRODUCTIVA e
-HISTORIAL_ETAPA corresponden al diseño conceptual
-de las siguientes fases.
+ETAPA_PRODUCTIVA, UNIDAD_PRODUCTIVA e HISTORIAL_ETAPA se encuentran
+implementadas en F4.
 
 ```mermaid
 erDiagram
@@ -65,6 +64,41 @@ erDiagram
         timestamp created_at
         timestamp updated_at
         timestamp deleted_at
+    }
+
+    ETAPA_PRODUCTIVA {
+        bigint id PK
+        string codigo UK
+        string nombre
+        text descripcion
+        smallint orden UK
+        string estado
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    UNIDAD_PRODUCTIVA {
+        bigint id PK
+        bigint seccion_id FK
+        string codigo
+        string nombre
+        decimal superficie_sembrada
+        date fecha_siembra
+        string estado
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    HISTORIAL_ETAPA {
+        bigint id PK
+        bigint unidad_productiva_id FK
+        bigint etapa_productiva_id FK
+        date fecha_inicio
+        date fecha_fin
+        text observaciones
+        string estado
+        timestamp created_at
+        timestamp updated_at
     }
 ```
 
@@ -181,8 +215,8 @@ otros tipos de titular; actualmente solo se utiliza User.
 La distribución de áreas y las consultas por condición
 productiva se encuentran implementadas en F3.
 
-Las unidades productivas, etapas e historial serán
-implementadas en F4.
+Las unidades productivas, etapas e historial se
+implementaron en F4.
 
 F4 deberá considerar la distribución de áreas de F3
 para mantener la coherencia entre las superficies
@@ -190,3 +224,25 @@ sembradas y las unidades productivas.
 
 Los reportes consolidados y la integración final serán
 implementados en F5.
+
+## Ampliación implementada en F4 — N01
+
+El catálogo `etapas_productivas` contiene código y orden únicos, nombre,
+descripción opcional, estado y marcas de tiempo. `orden` controla la
+presentación del catálogo y no define transiciones obligatorias. No se
+implementó eliminación. Las relaciones con unidades e historial se
+implementaron posteriormente en N02 y N03.
+
+## Ampliaciones implementadas en F4 — N02, N03 y N04
+
+- Una sección contiene varias unidades productivas y cada unidad
+  representa superficie efectivamente sembrada.
+- `seccion_id + codigo` es único y las superficies usan `DECIMAL(12,4)`.
+- Las claves foráneas hacia sección, unidad y etapa restringen el
+  borrado para conservar el historial.
+- El historial conserva registros finalizados y uno vigente por unidad
+  mediante el flujo transaccional de la API.
+- Las consultas de sección incluyen todas sus unidades y distinguen las
+  que todavía no tienen etapa.
+- Las consultas por etapa deduplican secciones y muestran las unidades
+  vigentes correspondientes.

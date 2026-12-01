@@ -1,0 +1,40 @@
+meta {
+  name: 02 Crear etapa
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/etapas-productivas
+  body: json
+  auth: bearer
+}
+
+headers {
+  Accept: application/json
+  Content-Type: application/json
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "codigo": "ETP-BRUNO-01",
+    "nombre": "Etapa de prueba Bruno",
+    "descripcion": "Registro manual para verificar N01.",
+    "orden": 10,
+    "estado": "activa"
+  }
+}
+
+script:post-response {
+  bru.setEnvVar("etapaProductivaId", res.getBody().data.id);
+}
+
+tests {
+  test("Respuesta HTTP esperada", function () {
+    expect(res.getStatus()).to.equal(201);
+  });
+}

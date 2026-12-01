@@ -1,0 +1,25 @@
+meta {
+  name: 09 Listar unidades de seccion
+  type: http
+  seq: 9
+}
+
+get {
+  url: {{baseUrl}}/secciones/{{seccionId}}/unidades-productivas
+  body: none
+  auth: bearer
+}
+
+headers {
+  Accept: application/json
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+tests {
+  test("Unidades consultadas", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+}

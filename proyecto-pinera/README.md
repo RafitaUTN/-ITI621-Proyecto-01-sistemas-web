@@ -204,5 +204,54 @@ La siguiente fase deberá implementar:
 - Validaciones de superficies sembradas.
 - Integración con las funcionalidades de F3.
 
+## Fase F4 — N01: catálogo de etapas productivas
+
+Responsable actual: Andrew Mena. N01 se encuentra implementado y
+verificado; las unidades productivas y el historial todavía no se han
+iniciado.
+
+Rutas disponibles bajo Sanctum y `throttle:api`:
+
+| Método | Endpoint |
+|---|---|
+| GET | /api/etapas-productivas |
+| POST | /api/etapas-productivas |
+| GET | /api/etapas-productivas/{etapaProductiva} |
+| PUT/PATCH | /api/etapas-productivas/{etapaProductiva} |
+
+El catálogo incluye las nueve etapas de referencia mediante un seeder
+idempotente. El campo `orden` solo determina la presentación y no obliga
+una secuencia de transición. Administrador y operador pueden registrar y
+actualizar; consulta solo puede leer. No existe endpoint de eliminación.
+
+La suite acumulada después de N01 contiene 53 pruebas y 383 aserciones.
+Importar `bruno/F4 - Etapas productivas` para las solicitudes manuales.
+
+### N02–N04: unidades, historial y consultas
+
+Cada unidad productiva pertenece a una sección y reserva una superficie
+sembrada. La suma de unidades no puede superar `area_sembrada`; las
+unidades inactivas continúan reservando superficie. No hay eliminación
+de unidades ni historial.
+
+El endpoint de cambio de etapa sirve para la asociación inicial y las
+transiciones posteriores. Cierra el registro vigente y crea el nuevo en
+una transacción. No impone el orden del catálogo y admite transiciones
+el mismo día.
+
+Rutas incorporadas:
+
+- `GET|POST /api/unidades-productivas`
+- `GET /api/unidades-productivas/{unidadProductiva}`
+- `GET /api/secciones/{seccion}/unidades-productivas`
+- `PATCH /api/unidades-productivas/{unidadProductiva}/etapa`
+- `GET /api/unidades-productivas/{unidadProductiva}/etapa`
+- `GET /api/unidades-productivas/{unidadProductiva}/historial`
+- `GET /api/secciones/{seccion}/etapas`
+- `GET /api/etapas-productivas/{etapaProductiva}/secciones`
+
+La suite acumulada de N01–N04 contiene 78 pruebas y 513 aserciones en
+SQLite. La validación de concurrencia real sobre MySQL queda pendiente.
+
 
 

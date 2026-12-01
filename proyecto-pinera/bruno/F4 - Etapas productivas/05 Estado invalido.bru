@@ -1,0 +1,35 @@
+meta {
+  name: 05 Estado invalido
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{baseUrl}}/etapas-productivas
+  body: json
+  auth: bearer
+}
+
+headers {
+  Accept: application/json
+  Content-Type: application/json
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "codigo": "ETP-BRUNO-INVALIDA",
+    "nombre": "Etapa inválida",
+    "orden": 11,
+    "estado": "desconocida"
+  }
+}
+
+tests {
+  test("Validación rechazada", function () {
+    expect(res.getStatus()).to.equal(422);
+  });
+}

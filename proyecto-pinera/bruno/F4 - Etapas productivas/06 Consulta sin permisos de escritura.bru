@@ -1,0 +1,35 @@
+meta {
+  name: 06 Consulta sin permisos de escritura
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{baseUrl}}/etapas-productivas
+  body: json
+  auth: bearer
+}
+
+headers {
+  Accept: application/json
+  Content-Type: application/json
+}
+
+auth:bearer {
+  token: {{tokenConsulta}}
+}
+
+body:json {
+  {
+    "codigo": "ETP-SIN-PERMISO",
+    "nombre": "Etapa no autorizada",
+    "orden": 12,
+    "estado": "activa"
+  }
+}
+
+tests {
+  test("Escritura prohibida para consulta", function () {
+    expect(res.getStatus()).to.equal(403);
+  });
+}
