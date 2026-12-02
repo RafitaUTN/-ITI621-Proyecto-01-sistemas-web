@@ -22,7 +22,7 @@ auth:bearer {
 body:json {
   {
     "seccion_id": {{seccionId}},
-    "codigo": "UNI-BRUNO-001",
+    "codigo": "UNI-BRUNO-{{runId}}",
     "nombre": "Unidad Bruno",
     "superficie_sembrada": "4.0000",
     "fecha_siembra": "2026-11-01",
@@ -36,5 +36,6 @@ script:post-response {
 tests {
   test("Unidad creada", function () {
     expect(res.getStatus()).to.equal(201);
+    expect(res.getBody().data.superficie_sembrada).to.equal("4.0000");
   });
 }

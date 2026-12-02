@@ -1,0 +1,33 @@
+meta {
+  name: 00 A Login administrador
+  type: http
+  seq: 0
+}
+
+post {
+  url: {{baseUrl}}/login
+  body: json
+  auth: none
+}
+
+headers {
+  Accept: application/json
+  Content-Type: application/json
+}
+
+body:json {
+  {"email":"administrador@example.test","password":"password"}
+}
+
+script:post-response {
+  bru.setEnvVar("token", res.getBody().token);
+  bru.setEnvVar("runId", Date.now().toString());
+  bru.setEnvVar("runOrder", Math.floor(1000 + Math.random() * 50000).toString());
+}
+
+tests {
+  test("Autenticación administrativa y token", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody().token).to.be.a("string");
+  });
+}

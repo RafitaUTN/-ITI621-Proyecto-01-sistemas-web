@@ -1,0 +1,26 @@
+meta {
+  name: 16 Rechazar exceso acumulado
+  type: http
+  seq: 16
+}
+post {
+  url: {{baseUrl}}/unidades-productivas
+  body: json
+  auth: bearer
+}
+headers {
+  Accept: application/json
+  Content-Type: application/json
+}
+auth:bearer {
+  token: {{token}}
+}
+body:json {
+  {"seccion_id":{{seccionId}},"codigo":"UNI-EXCESO-{{runId}}","nombre":"Exceso","superficie_sembrada":"7.0000","fecha_siembra":"2026-11-01","estado":"activa"}
+}
+tests {
+  test("Exceso acumulado rechazado", function () {
+    expect(res.getStatus()).to.equal(422);
+    expect(res.getBody().errors.superficie_sembrada).to.be.an("array");
+  });
+}

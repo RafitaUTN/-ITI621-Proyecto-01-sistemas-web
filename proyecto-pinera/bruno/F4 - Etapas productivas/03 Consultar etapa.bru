@@ -21,5 +21,6 @@ auth:bearer {
 tests {
   test("Respuesta HTTP esperada", function () {
     expect(res.getStatus()).to.equal(200);
+    expect(res.getBody().data.id).to.equal(Number(bru.getEnvVar("etapaProductivaId")));
   });
 }

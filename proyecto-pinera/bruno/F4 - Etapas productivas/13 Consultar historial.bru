@@ -21,5 +21,6 @@ auth:bearer {
 tests {
   test("Historial consultado", function () {
     expect(res.getStatus()).to.equal(200);
+    expect(res.getBody().meta.total).to.equal(2);
   });
 }

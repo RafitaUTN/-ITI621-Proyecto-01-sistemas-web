@@ -1,0 +1,26 @@
+meta {
+  name: 17 Rechazar seccion sin area sembrada
+  type: http
+  seq: 17
+}
+post {
+  url: {{baseUrl}}/unidades-productivas
+  body: json
+  auth: bearer
+}
+headers {
+  Accept: application/json
+  Content-Type: application/json
+}
+auth:bearer {
+  token: {{token}}
+}
+body:json {
+  {"seccion_id":2,"codigo":"UNI-SIN-AREA-{{runId}}","nombre":"Sin área","superficie_sembrada":"1.0000","fecha_siembra":"2026-11-01","estado":"activa"}
+}
+tests {
+  test("Sección sin área sembrada rechazada", function () {
+    expect(res.getStatus()).to.equal(422);
+    expect(res.getBody().errors.seccion_id).to.be.an("array");
+  });
+}

@@ -21,10 +21,10 @@ auth:bearer {
 
 body:json {
   {
-    "codigo": "ETP-BRUNO-01",
+    "codigo": "ETP-BRUNO-{{runId}}",
     "nombre": "Etapa de prueba Bruno",
     "descripcion": "Registro manual para verificar N01.",
-    "orden": 10,
+    "orden": {{runOrder}},
     "estado": "activa"
   }
 }
@@ -36,5 +36,6 @@ script:post-response {
 tests {
   test("Respuesta HTTP esperada", function () {
     expect(res.getStatus()).to.equal(201);
+    expect(res.getBody().data.codigo).to.equal("ETP-BRUNO-" + bru.getEnvVar("runId"));
   });
 }
