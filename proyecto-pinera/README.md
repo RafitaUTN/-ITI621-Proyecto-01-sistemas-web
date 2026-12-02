@@ -1,6 +1,6 @@
 ﻿# ITI-621 API de fincas productoras de piña
 
-Fase F1: autenticación por tokens y administración de fincas. Lotes y demás módulos quedan para las fases posteriores. Ver [asignaciones y entrega](../ASIGNACIONES_PROYECTO_LARAVEL13.md), [documentación Word de endpoints](docs/endpoints/Documentacion_endpoints.docx), [documento técnico Word](Documento_tecnico.docx) y [diagrama ER editable](docs/diagramas/ER_F1.drawio) ([vista SVG](docs/diagramas/ER_F1.svg)).
+Fases F1–F4 implementadas: autenticación, fincas, lotes, secciones, áreas, etapas, unidades productivas e historial. F4 está **EN_REVISION**, pendiente de aceptación formal. Ver [auditoría F4](docs/AUDITORIA_F4.md), [endpoints Word](docs/endpoints/Documentacion_endpoints.docx), [documento técnico](Documento_tecnico.docx) y [ER F4 editable](docs/diagramas/ER_F4.drawio) ([SVG](docs/diagramas/ER_F4.svg)).
 
 ## Instalación
 
@@ -206,9 +206,9 @@ La siguiente fase deberá implementar:
 
 ## Fase F4 — N01: catálogo de etapas productivas
 
-Responsable actual: Andrew Mena. N01 se encuentra implementado y
-verificado; las unidades productivas y el historial todavía no se han
-iniciado.
+Responsable actual: Andrew Mena. N01–N05 se encuentran implementadas y
+verificadas en SQLite. F4 permanece EN_REVISION hasta la aceptación del
+integrante 5 y la validación adicional documentada para MySQL.
 
 Rutas disponibles bajo Sanctum y `throttle:api`:
 
@@ -250,8 +250,27 @@ Rutas incorporadas:
 - `GET /api/secciones/{seccion}/etapas`
 - `GET /api/etapas-productivas/{etapaProductiva}/secciones`
 
-La suite acumulada de N01–N04 contiene 78 pruebas y 513 aserciones en
-SQLite. La validación de concurrencia real sobre MySQL queda pendiente.
+La verificación final elevó la suite a 83 pruebas y 559 aserciones en SQLite.
+Distingue etapa actual de programación futura y excluye de producción
+vigente las unidades o jerarquías inactivas sin liberar superficie ni
+borrar historial.
+
+### N05: demostración, ejecución y traspaso
+
+```bash
+php artisan db:seed --class=F4DemoSeeder
+```
+
+El seeder sólo actúa en `local`/`testing`, es idempotente y crea un
+escenario aislado con cuatro unidades, etapas distintas y compartidas,
+una unidad sin etapa, historial múltiple y área sin asignar. No forma
+parte del seeder general.
+
+Bruno CLI 4.4.0 aprobó 23/23 solicitudes contra SQLite aislado y una
+ráfaga HTTP separada confirmó 429. Versiones locales: PHP 8.4.27,
+Laravel 13.44.1 y Composer 2.11.2. No hay `pdo_mysql` ni servidor MySQL
+en 3306, por lo que MySQL y concurrencia real siguen pendientes. La
+[auditoría F4](docs/AUDITORIA_F4.md) contiene matriz y continuidad F5.
 
 
 

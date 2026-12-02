@@ -277,3 +277,21 @@ aserciones propias. La suite acumulada alcanzó 78 pruebas y 513
 aserciones. Los bloqueos y el orden de adquisición son compatibles con
 MySQL, pero la concurrencia real en MySQL queda pendiente de validación.
 
+## Cierre DEC-05 — auditoría N05
+
+- Las unidades activas o inactivas reservan superficie y conservan historia.
+- Producción vigente exige jerarquía activa, registro abierto y fecha de
+  inicio efectiva; una fecha futura es programación separada.
+- Un único historial abierto se garantiza por transacción y bloqueo de la
+  unidad. No se añadió un índice parcial no portable SQLite/MySQL; una
+  escritura directa fuera del servicio no recibe esta garantía.
+- El orden de bloqueo es finca, lote, sección, unidad e historial/etapa.
+  Rollback se probó en SQLite; contención real requiere MySQL.
+- Consultas y servicio comparten criterio, deduplican secciones por etapa y
+  separan área sin unidad de unidades sin etapa.
+- PUT/PATCH siguen el contrato parcial acumulativo; código y orden son
+  únicos, y orden no restringe transiciones.
+
+Evidencia: 83 pruebas/559 aserciones y Bruno CLI 23/23. Estado F4:
+EN_REVISION; validación MySQL pendiente.
+

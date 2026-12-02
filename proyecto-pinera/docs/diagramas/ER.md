@@ -27,6 +27,19 @@ erDiagram
         string rol
     }
 
+    PERSONAL_ACCESS_TOKEN {
+        bigint id PK
+        string tokenable_type
+        bigint tokenable_id
+        text name
+        string token UK
+        text abilities
+        timestamp last_used_at
+        timestamp expires_at
+        timestamp created_at
+        timestamp updated_at
+    }
+
     FINCA {
         bigint id PK
         string nombre
@@ -71,7 +84,7 @@ erDiagram
         string codigo UK
         string nombre
         text descripcion
-        smallint orden UK
+        smallint orden UK "UNSIGNED; máximo 65535"
         string estado
         timestamp created_at
         timestamp updated_at
@@ -246,3 +259,7 @@ implementaron posteriormente en N02 y N03.
   que todavía no tienen etapa.
 - Las consultas por etapa deduplican secciones y muestran las unidades
   vigentes correspondientes.
+
+El diagrama definitivo es `ER_F4.drawio`, con vista `ER_F4.svg` generada
+por `render_diagrama_f4.py`. Incluye PK, FK, únicos, decimales, borrado
+lógico e índices relevantes; los diagramas F1–F3 se conservan.

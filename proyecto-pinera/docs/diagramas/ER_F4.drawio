@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<mxfile host="app.diagrams.net">
+  <diagram name="Modelo ER F4">
+    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" page="1" pageWidth="1600" pageHeight="1050">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" value="Modelo ER - F1, F2, F3 y F4 implementadas" style="text;html=1;fontSize=23;fontStyle=1;align=left;" vertex="1" parent="1"><mxGeometry x="40" y="15" width="1100" height="40" as="geometry" /></mxCell>
+        <mxCell id="user" value="USERS&#xA;PK id&#xA;name · email (UNIQUE)&#xA;password · rol&#xA;timestamps" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dbeafe;strokeColor=#2563eb;align=left;spacing=10;" vertex="1" parent="1"><mxGeometry x="40" y="90" width="250" height="155" as="geometry" /></mxCell>
+        <mxCell id="token" value="PERSONAL_ACCESS_TOKENS&#xA;PK id&#xA;tokenable_type · tokenable_id&#xA;name · token (UNIQUE) · abilities&#xA;last_used_at · expires_at&#xA;timestamps" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dbeafe;strokeColor=#2563eb;align=left;spacing=10;" vertex="1" parent="1"><mxGeometry x="370" y="80" width="310" height="180" as="geometry" /></mxCell>
+        <mxCell id="finca" value="FINCAS&#xA;PK id&#xA;nombre · codigo (UNIQUE)&#xA;ubicacion · area_total DECIMAL(12,4)&#xA;estado · timestamps&#xA;deleted_at" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dbeafe;strokeColor=#2563eb;align=left;spacing=10;" vertex="1" parent="1"><mxGeometry x="30" y="390" width="270" height="180" as="geometry" /></mxCell>
+        <mxCell id="lote" value="LOTES&#xA;PK id · FK finca_id&#xA;codigo · nombre&#xA;area_total DECIMAL(12,4)&#xA;estado · timestamps · deleted_at&#xA;UNIQUE (finca_id, codigo)&#xA;FK RESTRICT" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dbeafe;strokeColor=#2563eb;align=left;spacing=10;" vertex="1" parent="1"><mxGeometry x="350" y="375" width="270" height="210" as="geometry" /></mxCell>
+        <mxCell id="seccion" value="SECCIONES&#xA;PK id · FK lote_id&#xA;codigo · nombre&#xA;area_total DECIMAL(12,4)&#xA;area_sin_preparar DECIMAL(12,4)&#xA;area_preparada DECIMAL(12,4)&#xA;area_sembrada DECIMAL(12,4)&#xA;estado · timestamps · deleted_at&#xA;UNIQUE (lote_id, codigo) · FK RESTRICT" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dcfce7;strokeColor=#16a34a;align=left;spacing=10;" vertex="1" parent="1"><mxGeometry x="680" y="335" width="345" height="290" as="geometry" /></mxCell>
+        <mxCell id="unidad" value="UNIDADES_PRODUCTIVAS&#xA;PK id · FK seccion_id&#xA;codigo · nombre&#xA;superficie_sembrada DECIMAL(12,4)&#xA;fecha_siembra DATE · estado&#xA;timestamps&#xA;UNIQUE (seccion_id, codigo) · FK RESTRICT" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fef3c7;strokeColor=#d97706;align=left;spacing=10;" vertex="1" parent="1"><mxGeometry x="1090" y="375" width="335" height="225" as="geometry" /></mxCell>
+        <mxCell id="etapa" value="ETAPAS_PRODUCTIVAS&#xA;PK id&#xA;codigo (UNIQUE) · nombre&#xA;descripcion TEXT nullable&#xA;orden SMALLINT UNSIGNED (UNIQUE)&#xA;estado · timestamps" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fef3c7;strokeColor=#d97706;align=left;spacing=10;" vertex="1" parent="1"><mxGeometry x="650" y="745" width="320" height="195" as="geometry" /></mxCell>
+        <mxCell id="historial" value="HISTORIAL_ETAPAS&#xA;PK id&#xA;FK unidad_productiva_id&#xA;FK etapa_productiva_id&#xA;fecha_inicio DATE · fecha_fin DATE nullable&#xA;observaciones TEXT nullable · estado&#xA;timestamps · índices por unidad/etapa + estado&#xA;FK RESTRICT" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fef3c7;strokeColor=#d97706;align=left;spacing=10;" vertex="1" parent="1"><mxGeometry x="1070" y="710" width="380" height="255" as="geometry" /></mxCell>
+        <mxCell id="e1" value="1 : N polimórfica" style="endArrow=classic;html=1;" edge="1" parent="1" source="user" target="token"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e2" value="1 : N" style="endArrow=classic;html=1;" edge="1" parent="1" source="finca" target="lote"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e3" value="1 : N" style="endArrow=classic;html=1;" edge="1" parent="1" source="lote" target="seccion"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e4" value="1 : N" style="endArrow=classic;html=1;" edge="1" parent="1" source="seccion" target="unidad"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e5" value="1 : N" style="endArrow=classic;html=1;" edge="1" parent="1" source="unidad" target="historial"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e6" value="1 : N" style="endArrow=classic;html=1;" edge="1" parent="1" source="etapa" target="historial"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="legend" value="Azul: F1/F2. Verde: distribución de áreas F3. Ámbar: catálogo, unidades e historial F4.&#xA;Las superficies usan hectáreas con cuatro decimales; el área disponible y la etapa actual se derivan, no se almacenan.&#xA;La unicidad de etapa abierta por unidad se garantiza en el flujo transaccional de la API, no mediante índice parcial." style="text;html=1;fontSize=14;align=left;" vertex="1" parent="1"><mxGeometry x="40" y="970" width="1480" height="70" as="geometry" /></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
