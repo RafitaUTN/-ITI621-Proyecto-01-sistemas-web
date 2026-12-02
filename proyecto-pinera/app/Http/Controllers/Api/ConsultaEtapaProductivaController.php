@@ -26,12 +26,22 @@ class ConsultaEtapaProductivaController extends Controller
         $areaSembrada = (float) $seccion->area_sembrada;
         $areaAsignada = (float) $seccion->unidadesProductivas()->sum('superficie_sembrada');
         $areaConEtapa = (float) $seccion->unidadesProductivas()
+            ->where('estado', 'activa')
+            ->whereHas('seccion', fn ($consulta) => $consulta
+                ->where('estado', 'activa')
+                ->whereHas('lote', fn ($lote) => $lote
+                    ->where('estado', 'activo')
+                    ->whereHas('finca', fn ($finca) => $finca->where('estado', 'activa'))))
             ->whereHas('historialVigente')
             ->sum('superficie_sembrada');
 
         return UnidadProductivaResource::collection(
             $seccion->unidadesProductivas()
-                ->with('historialVigente.etapaProductiva')
+                ->with([
+                    'seccion.lote.finca',
+                    'historialVigente.etapaProductiva',
+                    'historialProgramado.etapaProductiva',
+                ])
                 ->orderBy('id')
                 ->paginate(15)
         )->additional([
@@ -59,11 +69,22 @@ class ConsultaEtapaProductivaController extends Controller
 
         return SeccionEtapaResource::collection(
             Seccion::query()
-                ->whereHas('unidadesProductivas.historialVigente', $filtroEtapa)
+                ->where('estado', 'activa')
+                ->whereHas('lote', fn ($lote) => $lote
+                    ->where('estado', 'activo')
+                    ->whereHas('finca', fn ($finca) => $finca->where('estado', 'activa')))
+                ->whereHas('unidadesProductivas', fn ($consulta) => $consulta
+                    ->where('estado', 'activa')
+                    ->whereHas('historialVigente', $filtroEtapa))
                 ->with([
                     'unidadesProductivas' => function ($consulta) use ($filtroEtapa): void {
                         $consulta->whereHas('historialVigente', $filtroEtapa)
-                            ->with('historialVigente.etapaProductiva')
+                            ->where('estado', 'activa')
+                            ->with([
+                                'seccion.lote.finca',
+                                'historialVigente.etapaProductiva',
+                                'historialProgramado.etapaProductiva',
+                            ])
                             ->orderBy('id');
                     },
                 ])

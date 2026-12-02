@@ -88,6 +88,12 @@ class EtapaProductivaApiTest extends TestCase
         ]))
             ->assertUnprocessable()
             ->assertJsonValidationErrors(['orden', 'estado']);
+
+        $this->postJson('/api/etapas-productivas', $this->datos([
+            'orden' => 65536,
+        ]))
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('orden');
     }
 
     public function test_codigo_y_orden_deben_ser_unicos(): void

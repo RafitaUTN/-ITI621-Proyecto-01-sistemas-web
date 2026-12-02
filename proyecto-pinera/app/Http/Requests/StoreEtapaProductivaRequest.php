@@ -36,6 +36,7 @@ class StoreEtapaProductivaRequest extends FormRequest
                 'required',
                 'integer',
                 'min:1',
+                'max:65535',
                 Rule::unique('etapas_productivas', 'orden'),
             ],
             'estado' => [

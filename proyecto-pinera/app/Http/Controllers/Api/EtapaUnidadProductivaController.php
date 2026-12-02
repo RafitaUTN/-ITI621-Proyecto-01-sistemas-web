@@ -38,16 +38,38 @@ class EtapaUnidadProductivaController extends Controller
     ): JsonResponse {
         Gate::authorize('view', $unidadProductiva);
 
+        $unidadProductiva->loadMissing('seccion.lote.finca');
+        $jerarquiaActiva = $unidadProductiva->estado === 'activa'
+            && $unidadProductiva->seccion->estado === 'activa'
+            && $unidadProductiva->seccion->lote->estado === 'activo'
+            && $unidadProductiva->seccion->lote->finca->estado === 'activa';
+
         $vigente = $unidadProductiva->historialVigente()
             ->with('etapaProductiva')
             ->first();
+        $programados = $unidadProductiva->historialesProgramados()
+            ->with('etapaProductiva')
+            ->get();
+        $programado = $programados->first();
 
         return response()->json([
             'data' => [
                 'unidad_productiva_id' => $unidadProductiva->id,
-                'etapa_vigente' => $vigente === null
+                'produccion_vigente' => $jerarquiaActiva && $vigente !== null,
+                'motivo_no_vigente' => match (true) {
+                    ! $jerarquiaActiva => 'unidad_o_jerarquia_inactiva',
+                    $vigente === null && $programado !== null => 'etapa_programada',
+                    $vigente === null => 'sin_etapa_vigente',
+                    default => null,
+                },
+                'etapa_vigente' => ! $jerarquiaActiva || $vigente === null
                     ? null
                     : (new HistorialEtapaResource($vigente))->resolve($request),
+                'etapa_programada' => $programado === null
+                    ? null
+                    : (new HistorialEtapaResource($programado))->resolve($request),
+                'etapas_programadas' => HistorialEtapaResource::collection($programados)
+                    ->resolve($request),
             ],
         ]);
     }

@@ -10,6 +10,7 @@ use App\Models\Seccion;
 use App\Models\UnidadProductiva;
 use App\Models\User;
 use App\Services\ConsultaProduccionPorEtapa;
+use Database\Seeders\F4DemoSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -217,5 +218,132 @@ class ConsultaProductivaApiTest extends TestCase
         $this->actingAs($this->usuario('consulta'), 'sanctum');
         $this->getJson("/api/secciones/{$seccion->id}/etapas")->assertOk();
         $this->getJson("/api/etapas-productivas/{$etapa->id}/secciones")->assertOk();
+    }
+
+    public function test_etapa_futura_se_reporta_programada_y_no_como_produccion_actual(): void
+    {
+        $this->actingAs($this->usuario('consulta'), 'sanctum');
+        $unidad = $this->unidad($this->seccion(), '2.0000');
+        $etapa = EtapaProductiva::factory()->create();
+        HistorialEtapa::factory()->create([
+            'unidad_productiva_id' => $unidad->id,
+            'etapa_productiva_id' => $etapa->id,
+            'fecha_inicio' => now()->addMonth()->toDateString(),
+        ]);
+
+        $this->getJson("/api/unidades-productivas/{$unidad->id}/etapa")
+            ->assertOk()
+            ->assertJsonPath('data.produccion_vigente', false)
+            ->assertJsonPath('data.motivo_no_vigente', 'etapa_programada')
+            ->assertJsonPath('data.etapa_vigente', null)
+            ->assertJsonPath('data.etapa_programada.etapa_productiva_id', $etapa->id);
+        $this->assertTrue(app(ConsultaProduccionPorEtapa::class)->resumenPorEtapa()->isEmpty());
+    }
+
+    public function test_transicion_futura_mantiene_la_etapa_actual_hasta_su_fecha_efectiva(): void
+    {
+        $this->travelTo('2026-12-01 08:00:00');
+        $this->actingAs($this->usuario('administrador'), 'sanctum');
+        $unidad = $this->unidad($this->seccion(), '2.0000');
+        $actual = EtapaProductiva::factory()->create(['orden' => 1]);
+        $futura = EtapaProductiva::factory()->create(['orden' => 2]);
+
+        $this->patchJson("/api/unidades-productivas/{$unidad->id}/etapa", [
+            'etapa_productiva_id' => $actual->id,
+            'fecha_inicio' => '2026-11-02',
+        ])->assertOk();
+        $this->patchJson("/api/unidades-productivas/{$unidad->id}/etapa", [
+            'etapa_productiva_id' => $futura->id,
+            'fecha_inicio' => '2026-12-10',
+        ])->assertOk();
+
+        $this->getJson("/api/unidades-productivas/{$unidad->id}/etapa")
+            ->assertOk()
+            ->assertJsonPath('data.etapa_vigente.etapa_productiva_id', $actual->id)
+            ->assertJsonPath('data.etapa_programada.etapa_productiva_id', $futura->id);
+        $resumenAntes = app(ConsultaProduccionPorEtapa::class)->resumenPorEtapa();
+        $this->assertSame($actual->id, $resumenAntes->sole()['etapa_productiva_id']);
+
+        $this->travelTo('2026-12-10 08:00:00');
+        $this->getJson("/api/unidades-productivas/{$unidad->id}/etapa")
+            ->assertOk()
+            ->assertJsonPath('data.etapa_vigente.etapa_productiva_id', $futura->id)
+            ->assertJsonPath('data.etapa_programada', null);
+        $resumenDespues = app(ConsultaProduccionPorEtapa::class)->resumenPorEtapa();
+        $this->assertSame($futura->id, $resumenDespues->sole()['etapa_productiva_id']);
+        $this->travelBack();
+    }
+
+    public function test_varias_transiciones_futuras_conservan_una_cola_temporal_coherente(): void
+    {
+        $this->travelTo('2026-12-01 08:00:00');
+        $this->actingAs($this->usuario('administrador'), 'sanctum');
+        $unidad = $this->unidad($this->seccion(), '2.0000');
+        $etapas = collect([1, 2, 3])
+            ->map(fn (int $orden) => EtapaProductiva::factory()->create(['orden' => $orden]));
+
+        foreach ([
+            [$etapas[0]->id, '2026-11-02'],
+            [$etapas[1]->id, '2026-12-10'],
+            [$etapas[2]->id, '2026-12-20'],
+        ] as [$etapaId, $fecha]) {
+            $this->patchJson("/api/unidades-productivas/{$unidad->id}/etapa", [
+                'etapa_productiva_id' => $etapaId,
+                'fecha_inicio' => $fecha,
+            ])->assertOk();
+        }
+
+        $this->getJson("/api/unidades-productivas/{$unidad->id}/etapa")
+            ->assertOk()
+            ->assertJsonPath('data.etapa_vigente.etapa_productiva_id', $etapas[0]->id)
+            ->assertJsonPath('data.etapa_programada.etapa_productiva_id', $etapas[1]->id)
+            ->assertJsonPath('data.etapas_programadas.0.etapa_productiva_id', $etapas[1]->id)
+            ->assertJsonPath('data.etapas_programadas.0.fecha_fin', '2026-12-20')
+            ->assertJsonPath('data.etapas_programadas.1.etapa_productiva_id', $etapas[2]->id);
+        $this->getJson("/api/unidades-productivas/{$unidad->id}/historial")
+            ->assertOk()->assertJsonPath('meta.total', 3);
+
+        $this->travelTo('2026-12-15 08:00:00');
+        $this->getJson("/api/unidades-productivas/{$unidad->id}/etapa")
+            ->assertOk()
+            ->assertJsonPath('data.etapa_vigente.etapa_productiva_id', $etapas[1]->id)
+            ->assertJsonPath('data.etapa_programada.etapa_productiva_id', $etapas[2]->id);
+        $this->assertSame(
+            $etapas[1]->id,
+            app(ConsultaProduccionPorEtapa::class)->resumenPorEtapa()->sole()['etapa_productiva_id']
+        );
+        $this->travelBack();
+    }
+
+    public function test_inactividad_conserva_area_e_historial_pero_excluye_produccion_actual(): void
+    {
+        $this->actingAs($this->usuario('consulta'), 'sanctum');
+        $seccion = $this->seccion();
+        $unidad = $this->unidad($seccion, '2.0000');
+        $etapa = EtapaProductiva::factory()->create();
+        $this->vigente($unidad, $etapa);
+        $unidad->update(['estado' => 'inactiva']);
+
+        $this->getJson("/api/unidades-productivas/{$unidad->id}/etapa")
+            ->assertOk()
+            ->assertJsonPath('data.produccion_vigente', false)
+            ->assertJsonPath('data.motivo_no_vigente', 'unidad_o_jerarquia_inactiva')
+            ->assertJsonPath('data.etapa_vigente', null);
+        $this->getJson("/api/unidades-productivas/{$unidad->id}/historial")
+            ->assertOk()->assertJsonPath('meta.total', 1);
+        $this->assertSame('2.0000', app(ConsultaProduccionPorEtapa::class)->totalesAsignacion()['area_asignada_unidades']);
+        $this->assertTrue(app(ConsultaProduccionPorEtapa::class)->resumenPorEtapa()->isEmpty());
+    }
+
+    public function test_seeder_f4_es_idempotente_y_crea_escenario_demostrable(): void
+    {
+        $this->seed(F4DemoSeeder::class);
+        $this->seed(F4DemoSeeder::class);
+
+        $seccion = Seccion::where('codigo', 'SEC-F4-DEMO')->firstOrFail();
+        $this->assertSame(4, $seccion->unidadesProductivas()->count());
+        $this->assertSame(4, HistorialEtapa::whereHas('unidadProductiva', fn ($consulta) => $consulta->where('seccion_id', $seccion->id))->count());
+        $this->assertSame('6.5000', number_format((float) $seccion->unidadesProductivas()->sum('superficie_sembrada'), 4, '.', ''));
+        $this->assertSame('10.0000', $seccion->area_sembrada);
     }
 }

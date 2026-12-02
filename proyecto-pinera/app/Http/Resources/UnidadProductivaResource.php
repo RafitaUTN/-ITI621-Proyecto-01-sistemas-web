@@ -24,12 +24,26 @@ class UnidadProductivaResource extends JsonResource
             'estado' => $this->estado,
             'etapa_vigente' => $this->when(
                 $this->relationLoaded('historialVigente'),
-                fn () => $this->historialVigente
+                fn () => $this->participaEnProduccionActual() && $this->historialVigente
                     ? new HistorialEtapaResource($this->historialVigente)
+                    : null
+            ),
+            'etapa_programada' => $this->when(
+                $this->relationLoaded('historialProgramado'),
+                fn () => $this->historialProgramado
+                    ? new HistorialEtapaResource($this->historialProgramado)
                     : null
             ),
             'fecha_registro' => $this->created_at?->toISOString(),
             'updated_at' => $this->updated_at?->toISOString(),
         ];
+    }
+
+    private function participaEnProduccionActual(): bool
+    {
+        return $this->estado === 'activa'
+            && $this->seccion?->estado === 'activa'
+            && $this->seccion?->lote?->estado === 'activo'
+            && $this->seccion?->lote?->finca?->estado === 'activa';
     }
 }

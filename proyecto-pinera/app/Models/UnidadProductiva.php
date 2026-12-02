@@ -42,7 +42,26 @@ class UnidadProductiva extends Model
     public function historialVigente(): HasOne
     {
         return $this->hasOne(HistorialEtapa::class)
-            ->where('estado', 'vigente')
-            ->whereNull('fecha_fin');
+            ->whereDate('fecha_inicio', '<=', now()->toDateString())
+            ->where(function ($consulta): void {
+                $consulta->whereNull('fecha_fin')
+                    ->orWhereDate('fecha_fin', '>', now()->toDateString());
+            });
+    }
+
+    public function historialProgramado(): HasOne
+    {
+        return $this->hasOne(HistorialEtapa::class)
+            ->whereDate('fecha_inicio', '>', now()->toDateString())
+            ->orderBy('fecha_inicio')
+            ->orderBy('id');
+    }
+
+    public function historialesProgramados(): HasMany
+    {
+        return $this->hasMany(HistorialEtapa::class)
+            ->whereDate('fecha_inicio', '>', now()->toDateString())
+            ->orderBy('fecha_inicio')
+            ->orderBy('id');
     }
 }

@@ -18,8 +18,15 @@ class ConsultaProduccionPorEtapa
             ->join('secciones', 'secciones.id', '=', 'unidades_productivas.seccion_id')
             ->join('lotes', 'lotes.id', '=', 'secciones.lote_id')
             ->join('etapas_productivas', 'etapas_productivas.id', '=', 'historial_etapas.etapa_productiva_id')
-            ->where('historial_etapas.estado', 'vigente')
-            ->whereNull('historial_etapas.fecha_fin')
+            ->whereDate('historial_etapas.fecha_inicio', '<=', now()->toDateString())
+            ->where(function ($consulta): void {
+                $consulta->whereNull('historial_etapas.fecha_fin')
+                    ->orWhereDate('historial_etapas.fecha_fin', '>', now()->toDateString());
+            })
+            ->where('unidades_productivas.estado', 'activa')
+            ->where('secciones.estado', 'activa')
+            ->where('lotes.estado', 'activo')
+            ->whereHas('unidadProductiva.seccion.lote.finca', fn ($finca) => $finca->where('estado', 'activa'))
             ->whereNull('secciones.deleted_at')
             ->whereNull('lotes.deleted_at');
 
@@ -63,7 +70,14 @@ class ConsultaProduccionPorEtapa
     ): array {
         $secciones = Seccion::query();
         $unidades = UnidadProductiva::query();
-        $unidadesConEtapa = UnidadProductiva::query()->whereHas('historialVigente');
+        $unidadesConEtapa = UnidadProductiva::query()
+            ->where('estado', 'activa')
+            ->whereHas('seccion', fn ($seccion) => $seccion
+                ->where('estado', 'activa')
+                ->whereHas('lote', fn ($lote) => $lote
+                    ->where('estado', 'activo')
+                    ->whereHas('finca', fn ($finca) => $finca->where('estado', 'activa'))))
+            ->whereHas('historialVigente');
 
         foreach ([$secciones, $unidades, $unidadesConEtapa] as $consulta) {
             if ($consulta->getModel() instanceof Seccion) {
