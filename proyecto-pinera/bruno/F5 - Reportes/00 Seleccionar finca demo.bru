@@ -1,0 +1,31 @@
+meta {
+  name: Seleccionar finca demo F4
+  type: http
+  seq: 0
+}
+
+get {
+  url: {{baseUrl}}/fincas
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+headers {
+  Accept: application/json
+}
+
+script:post-response {
+  const finca = res.getBody().data.find(item => item.codigo === "FIN-F4-DEMO");
+  if (finca) bru.setEnvVar("fincaId", finca.id);
+}
+
+tests {
+  test("Existe la finca de demostración F4", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody().data.some(item => item.codigo === "FIN-F4-DEMO")).to.equal(true);
+  });
+}

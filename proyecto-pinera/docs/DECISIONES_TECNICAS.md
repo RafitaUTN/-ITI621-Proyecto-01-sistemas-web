@@ -295,3 +295,11 @@ MySQL, pero la concurrencia real en MySQL queda pendiente de validación.
 Evidencia: 83 pruebas/559 aserciones y Bruno CLI 23/23. Estado F4:
 EN_REVISION; validación MySQL pendiente.
 
+## DEC-06 — Reportes F5 (para revisión del equipo)
+
+- Las áreas físicas de finca y lote no se suman a las secciones: son niveles de la misma jerarquía. El resumen usa la suma de áreas de sección y la fórmula F3: disponible = total de secciones − sin preparar − preparada − sembrada. `area_sin_asignar_a_secciones` compara el total físico del padre con las secciones, no representa el disponible interno. Pendiente de preparación corresponde a `area_sin_preparar`; no se suma al disponible.
+- Los reportes de área incluyen inactivos, pero excluyen eliminados lógicamente, como F3. Los lotes y secciones se incluyen anidados. Superficies en hectáreas con cuatro decimales.
+- Producción vigente requiere unidad, sección, lote y finca activos, e intervalo `[inicio, fin)`, con fin nulo permitido. Etapas futuras cuentan desde su fecha efectiva; las etapas de catálogo desactivadas conservan asociaciones previas. Cada sección se cuenta una vez por etapa; no se expone un total global de secciones, pues sumar los conteos por etapa podría duplicarlas.
+- `area_sembrada_secciones` y `area_asignada_unidades` incluyen inactivas; estas últimas siguen reservando superficie. `area_sin_asignar_unidades` es la diferencia. `area_unidades_con_etapa` solo incluye producción vigente en jerarquía activa; `area_unidades_sin_etapa` es área asignada sin etapa vigente en jerarquía activa, no necesariamente unidades sin historial.
+- Filtros opcionales `finca_id`, `lote_id`: enteros existentes no eliminados, consistentes entre sí; invalidación 422. Sin producción se devuelve `data: []` y totales cero cuando no hay superficie. Las etapas sin producción no se listan. Áreas por finca no tiene filtros ni paginación. Ver `docs/endpoints/F5.md`.
+- F4 permanece pendiente de aceptación formal. Las asignaciones contradicen los nombres responsables de F3/F5; el equipo debe confirmarlos. MySQL y concurrencia siguen pendientes de verificación.

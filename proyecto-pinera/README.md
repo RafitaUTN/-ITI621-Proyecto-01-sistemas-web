@@ -1,5 +1,25 @@
 ﻿# ITI-621 API de fincas productoras de piña
 
+**Seguimiento de aceptación:** el integrante 5 informó el 2026-12-02 que el equipo dio el visto bueno a F4. Los nombres de quienes la otorgaron y los responsables contradictorios de F3/F5 siguen por confirmar. Las referencias históricas a la aceptación pendiente describen el estado anterior a ese aviso.
+
+## F5 — Reportes (en revisión)
+
+Los reportes de áreas y producción se describen en [endpoints F5](docs/endpoints/F5.md) y [DEC-06](docs/DECISIONES_TECNICAS.md#dec-06--reportes-f5-para-revisión-del-equipo). Requieren autenticación y no incluyen datos eliminados. La aceptación formal de F4 y la validación MySQL/concurrencia permanecen pendientes.
+
+Guion de defensa: iniciar sesión; mostrar finca, lote y sección; actualizar distribución de áreas; crear unidad y asociar etapa; consultar ambos reportes y explicar que unidades subdividen área ya sembrada, que una sección se cuenta una vez por etapa y que F5 reutiliza F3/F4. Finalizar mostrando errores de autorización y pruebas.
+
+Bitácora de recepción F5, trabajo local en revisión: 87 pruebas y 593 aserciones SQLite aprobadas; tres reportes consultados por HTTP mediante PowerShell con respuesta 200. La aceptación de F4, la confirmación de responsables contradictorios en asignaciones, MySQL/concurrencia y revisión visual de DOCX siguen pendientes. Estas cifras no sustituyen la evidencia Bruno 23/23 que F4 reportó anteriormente.
+
+Actualización Bruno F5: CLI 4.4.0 ejecutada mediante npx contra SQLite local, seis solicitudes y seis pruebas aprobadas, incluyendo login, tres reportes y logout; instrucciones y alcance en `docs/endpoints/F5.md`. La evidencia anterior de F4 sigue siendo independiente. Siguen pendientes la cobertura integral F5, MySQL/concurrencia y revisión visual de DOCX.
+
+Actualización de regresión F5: 93 pruebas y 708 aserciones aprobadas en SQLite en memoria; Pint aprobado. Incluye 403 para rol sin permiso, 429 tras 60 respuestas 200, estados inactivos y eliminados, jerarquías vacías y límites de vigencia. El reporte de áreas pasó de 16 a 3 consultas en un escenario de tres fincas, seis lotes y seis secciones. Bruno 6/6 corresponde a la ejecución anterior a esta optimización; no se volvió a ejecutar en esta verificación.
+
+Cierre en revisión: instalación independiente con `composer install`, `.env` y archivo SQLite exclusivos, `key:generate`, 13 migraciones, `db:seed` y `db:seed --class=F4DemoSeeder`; API en puerto 8136, suite 94 pruebas/723 aserciones y Bruno F5 6/6 posteriores a la optimización. El entorno Bruno temporal se eliminó tras logout. MySQL y concurrencia continúan bloqueados por ausencia de servidor; aceptación F4 y responsables F3/F5 requieren confirmación del equipo.
+
+Para la defensa: iniciar sesión con una cuenta local; crear finca (20 ha), lote (15 ha) y sección (10 ha); actualizar áreas a 2 ha sin preparar, 1 preparada y 6 sembradas; crear una unidad de 4 ha y asociarla a siembra; consultar los tres reportes. Se esperan 1 ha disponible en la sección, 4 ha asignadas, 2 ha sembradas sin asignar y una sección con 4 ha en la etapa. Cerrar sesión y explicar Sanctum, Policies y límite. Los permisos 403 y 429 están cubiertos por las pruebas Feature; no mostrar tokens ni claves. Distinguir las etapas vigentes de las programadas y la reserva de unidades inactivas.
+
+Este recorrido se ensayó por HTTP en la copia y SQLite aisladas del puerto 8136: login 200; creación finca, lote, sección y unidad 201; actualización de áreas y etapa 200; los tres reportes 200 con los valores anteriores; logout 204. No se utilizó la base activa del puerto 8126.
+
 Fases F1–F4 implementadas: autenticación, fincas, lotes, secciones, áreas, etapas, unidades productivas e historial. F4 está **EN_REVISION**, pendiente de aceptación formal. Ver [auditoría F4](docs/AUDITORIA_F4.md), [endpoints Word](docs/endpoints/Documentacion_endpoints.docx), [documento técnico](Documento_tecnico.docx) y [ER F4 editable](docs/diagramas/ER_F4.drawio) ([SVG](docs/diagramas/ER_F4.svg)).
 
 ## Instalación
@@ -271,6 +291,3 @@ ráfaga HTTP separada confirmó 429. Versiones locales: PHP 8.4.27,
 Laravel 13.44.1 y Composer 2.11.2. No hay `pdo_mysql` ni servidor MySQL
 en 3306, por lo que MySQL y concurrencia real siguen pendientes. La
 [auditoría F4](docs/AUDITORIA_F4.md) contiene matriz y continuidad F5.
-
-
-
