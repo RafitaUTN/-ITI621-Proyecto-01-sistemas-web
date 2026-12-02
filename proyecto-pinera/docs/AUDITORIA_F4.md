@@ -1,5 +1,7 @@
 # Auditoría técnica y matriz de cumplimiento F4
 
+**Seguimiento del equipo, 2026-12-02:** el integrante 5 comunicó el visto bueno del equipo a F4; no se proporcionaron los nombres de quienes lo otorgaron. Las referencias posteriores a aceptación pendiente conservan el estado histórico de la auditoría. La corrección de concurrencia MySQL se documenta al final de este archivo.
+
 Fecha de verificación: 2026-12-01. Rama: `fase-4-etapas-productivas`. Estado: **EN_REVISION**; la aceptación formal del siguiente integrante está pendiente.
 
 ## Matriz RF-05, tareas y evidencia
@@ -69,3 +71,18 @@ F5 recibe F1–F4, autenticación, tablas y `ConsultaProduccionPorEtapa`:
 - P01–P05 y DEC-06 pertenecen a F5. No reimplementar unidades, historial, seguridad ni agregaciones F3/F4.
 
 F4 está preparada para revisión y traspaso en SQLite. No está formalmente completada hasta la aceptación siguiente. Persisten validación MySQL/concurrencia y revisión visual de los DOCX.
+
+## Corrección de concurrencia MySQL — revisión posterior
+
+En MySQL 8.0.46 con `REPEATABLE-READ`, dos creaciones concurrentes de 6 ha para una sección de 10 ha devolvieron 201 y reservaron 12 ha. Las lecturas ordinarias iniciales de jerarquía fijaban una instantánea; el `SUM` posterior al bloqueo seguía leyendo esa instantánea. Dos conexiones independientes reprodujeron el mecanismo: suma ordinaria 0.0000 frente a lectura actual bloqueante 6.0000 tras un commit externo.
+
+`RegistrarUnidadProductiva` ahora lee las superficies con `lockForUpdate` después de bloquear finca, lote y sección; la lectura es actual y conserva el contrato 422. Se probó con dos procesos HTTP y una tercera conexión que retuvo el bloqueo de finca: `performance_schema.data_lock_waits` confirmó dos transacciones distintas esperando. Tras liberar, creación 201/422, una unidad y 6.0000 de 10.0000 ha; cambios simultáneos a la misma etapa 200/422, dos intervalos contiguos y uno abierto. No se afirma que todas las combinaciones concurrentes hayan sido verificadas.
+
+La regresión reproducible está en `tests/Concurrency/mysql-f4.cjs` y `mysql-f4-db.php`. Ejecutar **solo en una copia de aplicación y un contenedor MySQL exclusivos**, con una base vacía de revisión llamada `iti621_api_review`, migraciones y seeders ya aplicados. El script crea datos y no los borra. Requiere Node, PHP con pdo_mysql, Docker y MySQL con `performance_schema.data_lock_waits` accesible a root dentro del contenedor. La contraseña de root del contenedor debe estar en su variable de entorno `MYSQL_ROOT_PASSWORD`.
+
+1. En la copia aislada, configurar `.env` con la base exclusiva y copiar `tests/Concurrency/mysql-probe.php` como `public/review-connection-7429.php`. Nunca desplegar ese archivo en producción.
+2. Desde `public/` de esa copia, iniciar dos procesos independientes: `php -S 127.0.0.1:8142 ../vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php` y lo mismo en 8143. La copia debe contener la corrección vigente. El script comprueba ambos procesos antes de escribir y aborta si no usan la base MySQL requerida.
+3. En la terminal del script establecer `DB_CONNECTION=mysql`, `DB_HOST`, `DB_PORT`, `DB_DATABASE=iti621_api_review`, `DB_USERNAME`, `DB_PASSWORD`, `REVIEW_PHP` (ruta al ejecutable PHP), `REVIEW_MYSQL_CONTAINER` y `REVIEW_LOGIN_PASSWORD` (contraseña local de demostración). No guardar ni imprimir contraseñas; `REVIEW_MYSQL_CONTAINER` selecciona el contenedor exclusivo. Ejecutar `node tests/Concurrency/mysql-f4.cjs` desde la aplicación.
+4. Verificar 201/422, 200/422, superficie final y ausencia de superposición. Cerrar los procesos y retirar el probe de la copia. No usar `artisan serve` con recarga y variables `DB_*` externas sin comprobar el motor efectivo: ese modo puede filtrarlas.
+
+Regresión final: SQLite 94 pruebas/723 aserciones; MySQL 95/725 en base exclusiva distinta, incluyendo una prueba temporal adicional que verificó driver y base desde PHPUnit; Pint aprobado. Aceptación formal F4 pendiente del equipo.

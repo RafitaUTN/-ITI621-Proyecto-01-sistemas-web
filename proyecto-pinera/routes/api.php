@@ -8,6 +8,8 @@ use App\Http\Controllers\Api\EtapaProductivaController;
 use App\Http\Controllers\Api\EtapaUnidadProductivaController;
 use App\Http\Controllers\Api\FincaController;
 use App\Http\Controllers\Api\LoteController;
+use App\Http\Controllers\Api\ReporteAreasController;
+use App\Http\Controllers\Api\ReporteProduccionController;
 use App\Http\Controllers\Api\SeccionController;
 use App\Http\Controllers\Api\UnidadProductivaController;
 use Illuminate\Support\Facades\Route;
@@ -103,4 +105,8 @@ Route::middleware(['auth:sanctum', 'throttle:api'])
         Route::get('etapas-productivas/{etapaProductiva}/secciones', [
             ConsultaEtapaProductivaController::class, 'porEtapa',
         ]);
+
+        Route::get('reportes/produccion-por-etapa', ReporteProduccionController::class);
+        Route::get('reportes/areas-por-finca', [ReporteAreasController::class, 'index']);
+        Route::get('fincas/{finca}/resumen', [ReporteAreasController::class, 'show']);
     });
