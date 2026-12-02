@@ -1,0 +1,41 @@
+meta {
+  name: 08 Crear unidad productiva
+  type: http
+  seq: 8
+}
+
+post {
+  url: {{baseUrl}}/unidades-productivas
+  body: json
+  auth: bearer
+}
+
+headers {
+  Accept: application/json
+  Content-Type: application/json
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "seccion_id": {{seccionId}},
+    "codigo": "UNI-BRUNO-{{runId}}",
+    "nombre": "Unidad Bruno",
+    "superficie_sembrada": "4.0000",
+    "fecha_siembra": "2026-11-01",
+    "estado": "activa"
+  }
+}
+script:post-response {
+  bru.setEnvVar("unidadProductivaId", res.getBody().data.id);
+}
+
+tests {
+  test("Unidad creada", function () {
+    expect(res.getStatus()).to.equal(201);
+    expect(res.getBody().data.superficie_sembrada).to.equal("4.0000");
+  });
+}

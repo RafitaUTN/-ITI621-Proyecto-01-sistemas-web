@@ -1,6 +1,6 @@
 ﻿# ITI-621 API de fincas productoras de piña
 
-Fase F1: autenticación por tokens y administración de fincas. Lotes y demás módulos quedan para las fases posteriores. Ver [asignaciones y entrega](../ASIGNACIONES_PROYECTO_LARAVEL13.md), [documentación Word de endpoints](docs/endpoints/Documentacion_endpoints.docx), [documento técnico Word](Documento_tecnico.docx) y [diagrama ER editable](docs/diagramas/ER_F1.drawio) ([vista SVG](docs/diagramas/ER_F1.svg)).
+Fases F1–F4 implementadas: autenticación, fincas, lotes, secciones, áreas, etapas, unidades productivas e historial. F4 está **EN_REVISION**, pendiente de aceptación formal. Ver [auditoría F4](docs/AUDITORIA_F4.md), [endpoints Word](docs/endpoints/Documentacion_endpoints.docx), [documento técnico](Documento_tecnico.docx) y [ER F4 editable](docs/diagramas/ER_F4.drawio) ([SVG](docs/diagramas/ER_F4.svg)).
 
 ## Instalación
 
@@ -203,6 +203,74 @@ La siguiente fase deberá implementar:
 - Historial de etapas.
 - Validaciones de superficies sembradas.
 - Integración con las funcionalidades de F3.
+
+## Fase F4 — N01: catálogo de etapas productivas
+
+Responsable actual: Andrew Mena. N01–N05 se encuentran implementadas y
+verificadas en SQLite. F4 permanece EN_REVISION hasta la aceptación del
+integrante 5 y la validación adicional documentada para MySQL.
+
+Rutas disponibles bajo Sanctum y `throttle:api`:
+
+| Método | Endpoint |
+|---|---|
+| GET | /api/etapas-productivas |
+| POST | /api/etapas-productivas |
+| GET | /api/etapas-productivas/{etapaProductiva} |
+| PUT/PATCH | /api/etapas-productivas/{etapaProductiva} |
+
+El catálogo incluye las nueve etapas de referencia mediante un seeder
+idempotente. El campo `orden` solo determina la presentación y no obliga
+una secuencia de transición. Administrador y operador pueden registrar y
+actualizar; consulta solo puede leer. No existe endpoint de eliminación.
+
+La suite acumulada después de N01 contiene 53 pruebas y 383 aserciones.
+Importar `bruno/F4 - Etapas productivas` para las solicitudes manuales.
+
+### N02–N04: unidades, historial y consultas
+
+Cada unidad productiva pertenece a una sección y reserva una superficie
+sembrada. La suma de unidades no puede superar `area_sembrada`; las
+unidades inactivas continúan reservando superficie. No hay eliminación
+de unidades ni historial.
+
+El endpoint de cambio de etapa sirve para la asociación inicial y las
+transiciones posteriores. Cierra el registro vigente y crea el nuevo en
+una transacción. No impone el orden del catálogo y admite transiciones
+el mismo día.
+
+Rutas incorporadas:
+
+- `GET|POST /api/unidades-productivas`
+- `GET /api/unidades-productivas/{unidadProductiva}`
+- `GET /api/secciones/{seccion}/unidades-productivas`
+- `PATCH /api/unidades-productivas/{unidadProductiva}/etapa`
+- `GET /api/unidades-productivas/{unidadProductiva}/etapa`
+- `GET /api/unidades-productivas/{unidadProductiva}/historial`
+- `GET /api/secciones/{seccion}/etapas`
+- `GET /api/etapas-productivas/{etapaProductiva}/secciones`
+
+La verificación final elevó la suite a 83 pruebas y 559 aserciones en SQLite.
+Distingue etapa actual de programación futura y excluye de producción
+vigente las unidades o jerarquías inactivas sin liberar superficie ni
+borrar historial.
+
+### N05: demostración, ejecución y traspaso
+
+```bash
+php artisan db:seed --class=F4DemoSeeder
+```
+
+El seeder sólo actúa en `local`/`testing`, es idempotente y crea un
+escenario aislado con cuatro unidades, etapas distintas y compartidas,
+una unidad sin etapa, historial múltiple y área sin asignar. No forma
+parte del seeder general.
+
+Bruno CLI 4.4.0 aprobó 23/23 solicitudes contra SQLite aislado y una
+ráfaga HTTP separada confirmó 429. Versiones locales: PHP 8.4.27,
+Laravel 13.44.1 y Composer 2.11.2. No hay `pdo_mysql` ni servidor MySQL
+en 3306, por lo que MySQL y concurrencia real siguen pendientes. La
+[auditoría F4](docs/AUDITORIA_F4.md) contiene matriz y continuidad F5.
 
 
 

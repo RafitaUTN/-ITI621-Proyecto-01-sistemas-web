@@ -1,0 +1,26 @@
+meta {
+  name: 01 Listar etapas
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/etapas-productivas
+  body: none
+  auth: bearer
+}
+
+headers {
+  Accept: application/json
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+tests {
+  test("Respuesta HTTP esperada", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody().data).to.be.an("array");
+  });
+}

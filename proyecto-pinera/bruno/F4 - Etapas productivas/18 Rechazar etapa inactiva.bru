@@ -1,0 +1,26 @@
+meta {
+  name: 18 Rechazar etapa inactiva
+  type: http
+  seq: 18
+}
+patch {
+  url: {{baseUrl}}/unidades-productivas/{{unidadProductivaId}}/etapa
+  body: json
+  auth: bearer
+}
+headers {
+  Accept: application/json
+  Content-Type: application/json
+}
+auth:bearer {
+  token: {{token}}
+}
+body:json {
+  {"etapa_productiva_id":{{etapaProductivaId}},"fecha_inicio":"2026-11-21"}
+}
+tests {
+  test("Etapa inactiva rechazada", function () {
+    expect(res.getStatus()).to.equal(422);
+    expect(res.getBody().errors.etapa_productiva_id).to.be.an("array");
+  });
+}

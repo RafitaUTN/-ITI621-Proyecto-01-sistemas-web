@@ -1,0 +1,34 @@
+meta {
+  name: 10 Asociar etapa inicial
+  type: http
+  seq: 10
+}
+
+patch {
+  url: {{baseUrl}}/unidades-productivas/{{unidadProductivaId}}/etapa
+  body: json
+  auth: bearer
+}
+
+headers {
+  Accept: application/json
+  Content-Type: application/json
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "etapa_productiva_id": {{etapaProductivaInicialId}},
+    "fecha_inicio": "2026-11-01",
+    "observaciones": "Asociación inicial Bruno."
+  }
+}
+
+tests {
+  test("Etapa asociada", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+}

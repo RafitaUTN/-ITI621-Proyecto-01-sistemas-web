@@ -1,0 +1,22 @@
+meta {
+  name: 20 Proteger eliminación de sección
+  type: http
+  seq: 20
+}
+delete {
+  url: {{baseUrl}}/secciones/{{seccionId}}
+  body: none
+  auth: bearer
+}
+headers {
+  Accept: application/json
+}
+auth:bearer {
+  token: {{token}}
+}
+tests {
+  test("Sección con unidades no se elimina", function () {
+    expect(res.getStatus()).to.equal(422);
+    expect(res.getBody().errors.seccion).to.be.an("array");
+  });
+}

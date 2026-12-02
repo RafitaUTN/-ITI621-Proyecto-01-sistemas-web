@@ -1,0 +1,26 @@
+meta {
+  name: 13 Consultar historial
+  type: http
+  seq: 13
+}
+
+get {
+  url: {{baseUrl}}/unidades-productivas/{{unidadProductivaId}}/historial
+  body: none
+  auth: bearer
+}
+
+headers {
+  Accept: application/json
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+tests {
+  test("Historial consultado", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody().meta.total).to.equal(2);
+  });
+}

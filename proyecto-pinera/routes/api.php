@@ -3,9 +3,13 @@
 
 use App\Http\Controllers\Api\AreaController;
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\ConsultaEtapaProductivaController;
+use App\Http\Controllers\Api\EtapaProductivaController;
+use App\Http\Controllers\Api\EtapaUnidadProductivaController;
 use App\Http\Controllers\Api\FincaController;
 use App\Http\Controllers\Api\LoteController;
 use App\Http\Controllers\Api\SeccionController;
+use App\Http\Controllers\Api\UnidadProductivaController;
 use Illuminate\Support\Facades\Route;
 
 Route::post('/login', [AuthController::class, 'login'])
@@ -55,5 +59,48 @@ Route::middleware(['auth:sanctum', 'throttle:api'])
 
         Route::get('fincas/{finca}/areas', [
             AreaController::class, 'resumenPorFinca',
+        ]);
+
+        // Catalogo de etapas productivas - Fase 4
+        Route::apiResource(
+            'etapas-productivas',
+            EtapaProductivaController::class
+        )
+            ->only(['index', 'store', 'show', 'update'])
+            ->parameters([
+                'etapas-productivas' => 'etapaProductiva',
+            ]);
+
+        Route::get('secciones/{seccion}/unidades-productivas', [
+            UnidadProductivaController::class, 'indexPorSeccion',
+        ]);
+
+        Route::apiResource(
+            'unidades-productivas',
+            UnidadProductivaController::class
+        )
+            ->only(['index', 'store', 'show'])
+            ->parameters([
+                'unidades-productivas' => 'unidadProductiva',
+            ]);
+
+        Route::patch('unidades-productivas/{unidadProductiva}/etapa', [
+            EtapaUnidadProductivaController::class, 'cambiar',
+        ]);
+
+        Route::get('unidades-productivas/{unidadProductiva}/etapa', [
+            EtapaUnidadProductivaController::class, 'etapa',
+        ]);
+
+        Route::get('unidades-productivas/{unidadProductiva}/historial', [
+            EtapaUnidadProductivaController::class, 'historial',
+        ]);
+
+        Route::get('secciones/{seccion}/etapas', [
+            ConsultaEtapaProductivaController::class, 'porSeccion',
+        ]);
+
+        Route::get('etapas-productivas/{etapaProductiva}/secciones', [
+            ConsultaEtapaProductivaController::class, 'porEtapa',
         ]);
     });

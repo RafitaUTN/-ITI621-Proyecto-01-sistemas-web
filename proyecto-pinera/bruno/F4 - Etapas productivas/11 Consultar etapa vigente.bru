@@ -1,0 +1,27 @@
+meta {
+  name: 11 Consultar etapa vigente
+  type: http
+  seq: 11
+}
+
+get {
+  url: {{baseUrl}}/unidades-productivas/{{unidadProductivaId}}/etapa
+  body: none
+  auth: bearer
+}
+
+headers {
+  Accept: application/json
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+tests {
+  test("Etapa vigente consultada", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody().data.produccion_vigente).to.equal(true);
+    expect(res.getBody().data.etapa_vigente.etapa_productiva_id).to.equal(Number(bru.getEnvVar("etapaProductivaInicialId")));
+  });
+}

@@ -194,3 +194,104 @@ La siguiente fase deberá implementar las unidades
 productivas, etapas e historial, manteniendo la
 coherencia con las superficies sembradas de F3.
 
+## Fase 4 — Etapas productivas
+
+### N01 implementado y verificado
+
+El catálogo se almacena en `etapas_productivas`. Sus códigos y
+posiciones de presentación son únicos. `orden` permite mostrar el
+catálogo de forma estable, pero no restringe ni valida transiciones
+agrícolas. Los estados admitidos son `activa` e `inactiva`; una etapa
+inactiva permanece consultable. No se implementa eliminación porque
+RF-05 solo exige registrar, consultar y actualizar el catálogo.
+
+El seeder incorpora idempotentemente las nueve etapas de referencia.
+Las rutas usan Sanctum, `throttle:api`, Form Requests, API Resource y
+Policy. Administrador y operador pueden registrar y actualizar;
+consulta solo puede leer. La consulta individual se incluye para
+mantener el contrato REST existente y devolver 404 ante identificadores
+inexistentes.
+
+N01 fue verificado en SQLite con 9 pruebas y 52 aserciones propias. La
+suite acumulada alcanzó 53 pruebas y 383 aserciones. Antes de N01 se
+aplicó, de forma separada, el formato de Pint pendiente en tres archivos
+heredados de F3; la regresión permaneció en 44 pruebas y 331 aserciones.
+
+## DEC-05 — Unidades, etapas e historial
+
+### Decisiones implementadas y verificadas
+
+- `etapas_productivas` utiliza identificadores enteros, código único,
+  nombre, descripción opcional, orden de presentación, estado y marcas
+  de tiempo.
+- No existe eliminación de etapas. Una desactivación impide que una
+  etapa sea elegible para nuevas asociaciones,
+  sin afectar consultas ni historial previo.
+- La Policy mantiene el contrato de roles de DEC-02.
+
+- `unidades_productivas` pertenece a `secciones` mediante clave
+  foránea restrictiva. Cada unidad representará una superficie
+  efectivamente sembrada, expresada en hectáreas `DECIMAL(12,4)`.
+- Los códigos de unidad son únicos dentro de su sección. La suma de
+  superficies de todas las unidades, activas o inactivas, no puede superar
+  `secciones.area_sembrada`.
+- `historial_etapas` pertenece a una unidad productiva y a una etapa
+  productiva mediante claves foráneas restrictivas. La asociación de
+  etapas se realizará por unidad; las consultas exigidas por sección se
+  derivarán de sus unidades.
+- Las unidades admiten `activa` e `inactiva`. Ambos estados reservan su
+  superficie; inactivar una unidad no libera área automáticamente. Solo
+  una unidad activa y con jerarquía activa puede recibir transiciones.
+- El historial registrará fecha de inicio, fecha de finalización
+  opcional, observaciones y estado. Un registro vigente tendrá fecha de
+  finalización nula. El historial cerrado no será sobrescrito.
+- Cambiar de etapa cierra el registro vigente y crea otro dentro de
+  una única transacción. No se impondrá que la nueva etapa sea la
+  siguiente según `orden`; solo se validará consistencia temporal y que
+  la etapa esté activa.
+- La creación de unidades, los cambios de etapa y las reducciones de
+  área bloquean finca, lote, sección y luego unidad, cuando corresponde,
+  con `lockForUpdate`. Las
+  comparaciones de superficie usarán enteros escalados a cuatro
+  decimales, conforme a DEC-03 y DEC-04.
+- Reducir `area_sembrada` por debajo del área asignada a unidades y
+  eliminar una sección con unidades asociadas se rechaza con 422.
+  Las unidades y el historial no se eliminarán en cascada.
+- Administrador y operador pueden crear unidades y cambiar etapas; consulta
+  tendrá acceso de lectura. Todas las rutas permanecerán bajo Sanctum y
+  `throttle:api`.
+- Para F5 se expone `ConsultaProduccionPorEtapa`, que agrupa el área de las
+  unidades por etapa vigente y cuente secciones distintas, evitando
+  duplicar una sección con varias unidades en la misma etapa.
+
+Las fechas se guardan como `DATE`. Una etapa no puede iniciar antes de
+la siembra ni antes de la etapa vigente. Se permiten transiciones el
+mismo día: los intervalos se interpretan como `[fecha_inicio, fecha_fin)`.
+No se rechazan fechas futuras por una regla no indicada en el enunciado.
+El historial usa `vigente` y `finalizada`; solo el flujo transaccional
+puede cerrar el registro vigente. Una etapa desactivada conserva sus
+asociaciones e historial, pero no puede ser seleccionada de nuevo.
+
+N02, N03 y N04 fueron verificadas en SQLite con 25 pruebas y 130
+aserciones propias. La suite acumulada alcanzó 78 pruebas y 513
+aserciones. Los bloqueos y el orden de adquisición son compatibles con
+MySQL, pero la concurrencia real en MySQL queda pendiente de validación.
+
+## Cierre DEC-05 — auditoría N05
+
+- Las unidades activas o inactivas reservan superficie y conservan historia.
+- Producción vigente exige jerarquía activa, registro abierto y fecha de
+  inicio efectiva; una fecha futura es programación separada.
+- Un único historial abierto se garantiza por transacción y bloqueo de la
+  unidad. No se añadió un índice parcial no portable SQLite/MySQL; una
+  escritura directa fuera del servicio no recibe esta garantía.
+- El orden de bloqueo es finca, lote, sección, unidad e historial/etapa.
+  Rollback se probó en SQLite; contención real requiere MySQL.
+- Consultas y servicio comparten criterio, deduplican secciones por etapa y
+  separan área sin unidad de unidades sin etapa.
+- PUT/PATCH siguen el contrato parcial acumulativo; código y orden son
+  únicos, y orden no restringe transiciones.
+
+Evidencia: 83 pruebas/559 aserciones y Bruno CLI 23/23. Estado F4:
+EN_REVISION; validación MySQL pendiente.
+

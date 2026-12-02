@@ -14,6 +14,7 @@ class DatabaseSeeder extends Seeder
                 FincaSeeder::class,
                 LoteSeeder::class,
                 SeccionSeeder::class,
+                EtapaProductivaSeeder::class,
             ]);
         }
     }
