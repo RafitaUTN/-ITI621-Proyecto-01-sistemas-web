@@ -257,7 +257,7 @@ Agregar filas; no eliminar historial. Una tarea solo se marca `[x]` cuando su cr
 
 ### Entrega F4 al integrante 5 — 2026-12-01
 
-- Estado: EN_REVISION. Rama `fase-4-etapas-productivas`; commits de recuperación `aa61d75`, `98b3b19` y `93253db`. N05 permanece sin commit. No se hizo push, merge ni PR.
+- Estado: EN_REVISION. Rama `fase-4-etapas-productivas` publicada; N01–N05 están comprometidas y el Pull Request #3 hacia `main` permanece abierto como borrador, sin merge. La aceptación formal sigue pendiente.
 - Recibe F1–F4: autenticación/roles, fincas, lotes, secciones, áreas, catálogo, unidades e historial. Las 13 rutas F4 y sus contratos están en `docs/endpoints/F4.md` y Word.
 - Superficies: una unidad reserva `superficie_sembrada`; la suma no supera `secciones.area_sembrada`. Inactivas conservan reserva e historia. Área sin unidad y unidad sin etapa son conceptos distintos.
 - Etapas: cada transición cierra la anterior y conserva historial. Futura es programada; producción actual exige fecha efectiva y jerarquía activa. La unicidad abierta se garantiza en el servicio transaccional.
@@ -267,6 +267,15 @@ Agregar filas; no eliminar historial. Una tarea solo se marca `[x]` cuando su cr
 - Evidencia: 83 pruebas/559 aserciones y Bruno 23/23. PHP 8.4.27 no tiene `pdo_mysql` y no hay MySQL local; validar migraciones, transacciones y concurrencia en MySQL aislado antes de afirmarlas. El SVG se revisó visualmente; los DOCX superaron validación ZIP/XML, pero su exportación visual automatizada quedó bloqueada.
 - F5 conserva P01–P05 y DEC-06. Debe construir RF-06 reutilizando agregaciones; no reimplementar F1–F4 ni alterar el significado de vigencia sin decisión documentada. Auditoría completa: `proyecto-pinera/docs/AUDITORIA_F4.md`.
 - Aceptación: pendiente del integrante 5; nombre no confirmado.
+
+#### Recepción exacta para el integrante 5
+
+1. Revisar el Pull Request #3 y registrar la aceptación formal de F4; no marcar F4 como COMPLETADO antes de esa aceptación.
+2. Para revisar la rama antes del merge: `git fetch origin` y `git switch --track origin/fase-4-etapas-productivas` (si la rama local ya existe, usar `git switch fase-4-etapas-productivas` y `git pull --ff-only`).
+3. Leer este traspaso, `proyecto-pinera/README.md`, `proyecto-pinera/docs/AUDITORIA_F4.md`, `proyecto-pinera/docs/endpoints/F4.md` y `proyecto-pinera/docs/DECISIONES_TECNICAS.md`.
+4. Tras la aceptación y el merge autorizado por el equipo: `git switch main`, `git pull --ff-only origin main` y `git switch -c fase-5-reportes`.
+5. En `proyecto-pinera`: ejecutar `composer install`, crear/configurar el `.env` local sin publicarlo, `php artisan key:generate`, preparar una base aislada, `php artisan migrate`, `php artisan db:seed`, `php artisan test` y `php vendor/bin/pint --test`.
+6. Implementar P01–P05 reutilizando los servicios de F3/F4. Validar MySQL y concurrencia en un entorno aislado antes de presentar esa evidencia; no reutilizar bases compartidas ni tokens de demostración.
 
 ## 7. Checklist final de entregables y evaluación
 
