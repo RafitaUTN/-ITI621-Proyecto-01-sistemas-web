@@ -59,9 +59,9 @@ Configurar primero `.env`, APP_KEY y una base de datos local; para una instalaci
 
 ## 1. Estado inicial y orden obligatorio
 
-- Integrante habilitado: Andrew, F4.
+- Integrante habilitado: integrante 5, F5; nombre pendiente de confirmación.
 - Última entrega integrada y técnicamente verificada: F3 en `e16c6dd`; no se registra una aceptación formal adicional del equipo.
-- Avance de F4: N01–N05 verificadas en SQLite; F4 permanece EN_REVISION. La suite acumulada contiene 83 pruebas y 559 aserciones.
+- Avance de F4: N01–N05 recibidas; el equipo dio el visto bueno informado el 2026-12-02. La corrección posterior de concurrencia y su verificación MySQL están en `proyecto-pinera/docs/AUDITORIA_F4.md`.
 - Distribución vigente: Rafa (F1), Alonso (F2), Pamela (F3), Andrew Mena (F4) e integrante 5 por confirmar para reportes e integración final.
 - Meta de esfuerzo: 20% por persona, estimación inicial, no horas verificadas. Si una fase resulta desproporcionada, acordar y documentar la redistribución antes de ejecutarla.
 
@@ -70,8 +70,8 @@ Configurar primero `.env`, APP_KEY y una base de datos local; para una instalaci
 | F1 | Rafa | Base, fincas, infraestructura de seguridad | COMPLETADO | Commit original de F1 por registrar |
 | F2 | Alonso | Lotes y CRUD de secciones | COMPLETADO | Incluido en main |
 | F3 | Pamela | Áreas y consultas de condición productiva | COMPLETADO | e16c6dd |
-| F4 | Andrew Mena | Etapas, unidades e historial | EN_REVISION | Entrega en rama `fase-4-etapas-productivas` |
-| F5 | Integrante 5 por confirmar | Reportes, permisos e integración | PENDIENTE | — |
+| F4 | Andrew Mena | Etapas, unidades e historial | COMPLETADO | Merge `64c778d`; corrección concurrente incluida en la entrega F5 en revisión |
+| F5 | Integrante 5 por confirmar | Reportes, permisos e integración | EN_REVISION | Pendiente de revisión del PR |
 
 
 Estados válidos: PENDIENTE, EN_PROGRESO, BLOQUEADO, EN_REVISION, COMPLETADO. Solo una fase de implementación activa a la vez. La siguiente empieza tras verificar la entrega anterior.
@@ -256,6 +256,8 @@ Agregar filas; no eliminar historial. Una tarea solo se marca `[x]` cuando su cr
 - Próximo integrante: Alonso, empezar A01 después de revisar y aceptar la entrega según el acuerdo del equipo. Aceptación: pendiente de Alonso, fecha y evidencia no disponibles.
 
 ### Entrega F4 al integrante 5 — 2026-12-01
+
+**Seguimiento de aceptación — 2026-12-02:** el integrante 5 informó que el equipo dio el visto bueno a F4. Se registra como aceptación comunicada por el equipo; los nombres de quienes la otorgaron no fueron proporcionados. La corrección posterior de concurrencia en MySQL y sus resultados están documentados en `proyecto-pinera/docs/AUDITORIA_F4.md`. Las referencias a aceptación pendiente en el traspaso siguiente reflejan su estado histórico. La identidad del integrante 5 y las discrepancias de responsables F3/F5 siguen pendientes de confirmación.
 
 - Estado: EN_REVISION. Rama `fase-4-etapas-productivas` publicada; N01–N05 están comprometidas y el Pull Request #3 hacia `main` permanece abierto como borrador, sin merge. La aceptación formal sigue pendiente.
 - Recibe F1–F4: autenticación/roles, fincas, lotes, secciones, áreas, catálogo, unidades e historial. Las 13 rutas F4 y sus contratos están en `docs/endpoints/F4.md` y Word.

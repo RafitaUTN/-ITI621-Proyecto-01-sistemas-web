@@ -25,7 +25,8 @@ for cell in cells.values():
     else:
         x1, y1, x2, y2 = ax + aw / 2, ay + ah, bx + bw / 2, by
     parts.append(f'<line x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}" stroke="#64748b" stroke-width="2"/>')
-    parts.append(f'<text x="{(x1+x2)/2}" y="{(y1+y2)/2-8}" text-anchor="middle" font-family="Arial" font-size="12" fill="#334155">{escape(cell.get("value", ""))}</text>')
+    label_y = 80 if cell.get("id") == "e1" else (y1 + y2) / 2 - 8
+    parts.append(f'<text x="{(x1+x2)/2}" y="{label_y}" text-anchor="middle" font-family="Arial" font-size="12" fill="#334155">{escape(cell.get("value", ""))}</text>')
 
 for cell in cells.values():
     if cell.get("vertex") != "1":

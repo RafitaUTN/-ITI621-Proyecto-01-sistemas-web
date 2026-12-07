@@ -28,7 +28,10 @@ class RegistrarUnidadProductiva
                 ]);
             }
 
-            $areaAsignada = $this->escalar($seccion->unidadesProductivas()->sum('superficie_sembrada'));
+            $areaAsignada = $this->escalar($seccion->unidadesProductivas()
+                ->lockForUpdate()
+                ->get(['superficie_sembrada'])
+                ->sum('superficie_sembrada'));
             $areaSolicitada = $this->escalar($datos['superficie_sembrada']);
 
             if ($areaAsignada + $areaSolicitada > $areaSembrada) {

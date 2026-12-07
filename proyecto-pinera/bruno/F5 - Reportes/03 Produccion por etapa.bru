@@ -1,0 +1,40 @@
+meta {
+  name: Produccion por etapa
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/reportes/produccion-por-etapa?finca_id={{fincaId}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+headers {
+  Accept: application/json
+}
+
+tests {
+  test("Producción vigente y asignación de la finca demo", function () {
+    expect(res.getStatus()).to.equal(200);
+    const body = res.getBody();
+    expect(body.filtros.finca_id).to.equal(Number(bru.getEnvVar("fincaId")));
+    expect(body.data).to.have.length(2);
+    const desarrollo = body.data.find(item => item.codigo === "DESARROLLO_VEGETATIVO");
+    const floracion = body.data.find(item => item.codigo === "FLORACION");
+    expect(desarrollo.cantidad_unidades).to.equal(2);
+    expect(desarrollo.cantidad_secciones).to.equal(1);
+    expect(desarrollo.superficie_sembrada).to.equal("4.0000");
+    expect(floracion.cantidad_secciones).to.equal(1);
+    expect(floracion.superficie_sembrada).to.equal("1.5000");
+    expect(body.totales.area_sembrada_secciones).to.equal("10.0000");
+    expect(body.totales.area_asignada_unidades).to.equal("6.5000");
+    expect(body.totales.area_sin_asignar_unidades).to.equal("3.5000");
+    expect(body.totales.area_unidades_con_etapa).to.equal("5.5000");
+    expect(body.totales.area_unidades_sin_etapa).to.equal("1.0000");
+  });
+}
